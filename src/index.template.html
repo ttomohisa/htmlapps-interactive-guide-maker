@@ -961,15 +961,31 @@
     .footer-link:hover { text-decoration:underline; }
 
     .privacy-line { display:flex; justify-content:flex-end; min-height:28px; margin:-12px 0 4px; }
+    body:not(.starting) .privacy-line { display:none; }
     .local-badge { margin:0; padding:0; }
     .brand { flex:1; }
     .header-actions { gap:2px; }
     .header-icon-button, .language-button, .dialog-close { min-width:44px; min-height:44px; }
     .template-card::after { content:""; grid-column:3; grid-row:1 / 3; width:6px; height:6px; border-top:1.5px solid var(--muted); border-right:1.5px solid var(--muted); transform:rotate(45deg); }
-    #startOpenHtmlButton, #resumeCurrentButton { border:0; color:var(--accent); background:transparent; padding-inline:4px; text-decoration:underline; text-underline-offset:3px; }
+    #startOpenHtmlButton { border-color:var(--line-strong); color:var(--text); }
+    #resumeCurrentButton { border:0; color:var(--accent); background:transparent; padding-inline:4px; text-decoration:underline; text-underline-offset:3px; }
     #resumeCurrentButton[hidden] { display:none; }
-    .start-head p { max-width:36em; font-size:14px; }
-    .editor-head-actions .small-icon-button, .new-button { border:0; border-radius:4px; background:transparent; }
+    .start-head p { max-width:36em; font-size:14px; text-wrap:pretty; }
+    .editor-head-actions { gap:8px; }
+    .editor-control-group { display:flex; min-width:0; border:1px solid var(--line-strong); border-radius:5px; background:var(--surface); }
+    .editor-control-group > button { position:relative; min-width:0; min-height:38px; border:0; border-radius:0; background:transparent; }
+    .editor-control-group > button:first-child { border-radius:4px 0 0 4px; }
+    .editor-control-group > button:last-child { border-radius:0 4px 4px 0; }
+    .editor-control-group > button + button { border-left:1px solid var(--line); }
+    .editor-control-group > button:focus-visible { z-index:1; }
+    .editor-file-actions .new-button { display:inline-flex; justify-content:center; align-items:center; gap:6px; padding:5px 10px; text-align:center; line-height:1.25; cursor:pointer; }
+    .editor-file-actions svg, #startOpenHtmlButton svg { width:16px; height:16px; flex:0 0 auto; }
+    .editor-file-actions span { min-width:0; }
+    .editor-open-label span { white-space:nowrap; }
+    #exportButton { min-height:40px; padding:6px 13px; }
+    #startOpenHtmlButton { display:inline-flex; align-items:center; justify-content:center; gap:6px; }
+    .add-block-button { background:var(--surface-muted); }
+    .add-block-button:hover { background:var(--surface-hover); }
     .export-button, .button, .field-input, .field-select, .checklist-input, .code-textarea, .tab-pane-editor, .nested-card { border-radius:5px; }
     .block-toolbar { background:var(--surface-muted); border-bottom:0; }
     .block-card:focus-within { border-color:var(--line-strong); }
@@ -1006,25 +1022,30 @@
       .start-head { margin:0 0 14px; }
       .start-primary .button { flex:0 1 auto; }
       .workspace { border:0; border-radius:0; }
-      .editor-head { display:grid; grid-template-columns:1fr auto auto auto; gap:0 1px; padding:4px 10px; }
+      .editor-head { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:6px; padding:5px 10px 9px; }
       .editor-head h2 { grid-column:1; grid-row:1; }
       .editor-head-actions { display:contents; }
-      .editor-head-actions .small-icon-button { width:40px; height:40px; }
-      #undoButton { grid-column:2; grid-row:1; }
-      #redoButton { grid-column:3; grid-row:1; }
-      .editor-head-actions .export-button { width:auto; min-height:40px; grid-column:4; grid-row:1; }
-      .editor-head-actions .new-button { grid-row:2; width:auto; justify-self:start; min-height:36px; padding:4px; overflow:visible; white-space:normal; }
-      #newDocumentButton { grid-column:1; }
-      #openGuideButton { grid-column:2 / 4; }
-      #settingsButton { grid-column:4; justify-self:center; }
-      .block-kind { min-width:0; }
+      .editor-history-actions { grid-column:2; grid-row:1; }
+      .editor-history-actions .small-icon-button { width:44px; height:44px; }
+      .editor-file-actions { grid-column:1; grid-row:2; display:grid; grid-template-columns:minmax(44px,.75fr) minmax(44px,1.28fr) minmax(44px,1.10fr); }
+      .editor-file-actions .new-button { display:flex; flex-direction:column; gap:3px; min-height:48px; padding:4px 3px; overflow:visible; white-space:normal; }
+      .editor-file-actions svg { width:15px; height:15px; }
+      .editor-file-actions > button > span { text-wrap:balance; }
+      #exportButton { grid-column:2; grid-row:2; align-self:stretch; width:auto; min-height:48px; padding-inline:8px; white-space:nowrap; line-height:1.25; }
+      .block-kind { min-width:0; overflow-wrap:anywhere; }
       .block-toolbar { flex-wrap:nowrap; }
-      .block-action { flex:0 0 38px; }
+      .block-toolbar .block-action, .drag-handle { flex:0 0 44px; width:44px; height:44px; }
+      .image-marker-tools .button { min-height:44px; }
       .mobile-tabbar { left:0; right:0; bottom:0; border:0; border-top:1px solid var(--line); border-radius:0; box-shadow:none; padding:3px 8px calc(3px + env(safe-area-inset-bottom)); background:var(--surface); }
       .mobile-tab-button { border-radius:5px; }
       .mobile-add-fab { bottom:calc(66px + env(safe-area-inset-bottom)); border-radius:6px; box-shadow:0 2px 6px #20211f26; }
       .app-toast { bottom:calc(124px + env(safe-area-inset-bottom)); }
       .step-number { border-radius:50%; }
+    }
+    @media (pointer:coarse) and (max-height:600px) and (min-width:700px) {
+      .editor-head { display:flex; justify-content:space-between; padding-block:5px; }
+      .editor-head-actions, .editor-file-actions { display:flex; width:auto; }
+      .editor-file-actions .new-button { flex-direction:row; padding-inline:10px; }
     }
     @media (max-width:350px) {
       .header-inner { padding-inline:8px; gap:4px; }
@@ -1045,9 +1066,11 @@
     .step-choice-target[aria-invalid="true"]:focus, .step-choice-label[aria-invalid="true"]:focus { border-color:var(--danger); }
     .image-marker-tools { display:flex; align-items:center; flex-wrap:wrap; gap:4px 12px; }
     .image-marker-heading { margin-right:auto; font-size:13px; font-weight:700; }
-    .image-marker-actions { display:flex; flex-wrap:wrap; column-gap:8px; }
-    .image-marker-actions .button { min-height:44px; padding:5px; border:0; border-radius:4px; background:transparent; color:var(--accent); font-size:12px; }
-    .image-marker-actions .button:not(:disabled):hover, .image-marker-place[aria-pressed="true"] { background:var(--accent-soft); }
+    .image-marker-actions { display:flex; flex-wrap:wrap; gap:5px 8px; }
+    .image-marker-actions .button { display:inline-flex; align-items:center; gap:5px; min-height:44px; padding:5px 8px; border:1px solid transparent; border-radius:4px; background:transparent; color:var(--accent); font-size:12px; }
+    .image-marker-actions .image-marker-place { border-color:var(--line-strong); }
+    .image-marker-place svg { width:16px; height:16px; flex:0 0 auto; }
+    .image-marker-actions .button:not(:disabled):hover, .image-marker-actions .image-marker-place[aria-pressed="true"] { background:var(--accent-soft); }
     .image-marker-actions .button:disabled { opacity:.55; cursor:not-allowed; }
     .image-marker-hint { flex:1 0 100%; margin:0; font-size:12px; }
     .image-marker-stage { position:relative; min-width:0; max-width:100%; }
@@ -1127,7 +1150,7 @@
         </div>
         <div class="start-primary">
           <button class="button primary" id="startBlankButton" type="button" data-i18n="startBlank">新しい手順書</button>
-          <button class="button" id="startOpenHtmlButton" type="button" data-i18n="startOpenHtml">HTMLを開いて編集</button>
+          <button class="button" id="startOpenHtmlButton" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h7l2 2h9v10H3z"/></svg><span data-i18n="startOpenHtml">HTMLを開いて編集</span></button>
           <button class="button" id="resumeCurrentButton" type="button" data-i18n="resumeCurrent" hidden>現在の手順書に戻る</button>
         </div>
       </div>
@@ -1154,15 +1177,19 @@
         <div class="editor-head">
           <h2 id="editorTitle" data-i18n="editorTitle">編集</h2>
           <div class="editor-head-actions">
-            <button class="small-icon-button" id="undoButton" type="button" data-i18n-title="undo" data-i18n-aria-label="undo" title="元に戻す" aria-label="元に戻す" disabled>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7 4 12l5 5"/><path d="M5 12h8a6 6 0 0 1 6 6"/></svg>
-            </button>
-            <button class="small-icon-button" id="redoButton" type="button" data-i18n-title="redo" data-i18n-aria-label="redo" title="やり直す" aria-label="やり直す" disabled>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 7 5 5-5 5"/><path d="M19 12h-8a6 6 0 0 0-6 6"/></svg>
-            </button>
-            <button class="new-button" id="newDocumentButton" type="button" data-i18n="newDocument">新しい手順書</button>
-            <button class="new-button" id="openGuideButton" type="button" data-i18n="openGuideHtml">HTMLを開く</button>
-            <button class="new-button editor-settings-button" id="settingsButton" type="button" data-i18n="documentSettings">文書設定</button>
+            <div class="editor-history-actions editor-control-group" role="group" data-i18n-aria-label="historyControls" aria-label="編集履歴">
+              <button class="small-icon-button" id="undoButton" type="button" data-i18n-title="undo" data-i18n-aria-label="undo" title="元に戻す" aria-label="元に戻す" disabled>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7 4 12l5 5"/><path d="M5 12h8a6 6 0 0 1 6 6"/></svg>
+              </button>
+              <button class="small-icon-button" id="redoButton" type="button" data-i18n-title="redo" data-i18n-aria-label="redo" title="やり直す" aria-label="やり直す" disabled>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 7 5 5-5 5"/><path d="M19 12h-8a6 6 0 0 0-6 6"/></svg>
+              </button>
+            </div>
+            <div class="editor-file-actions editor-control-group" role="group" data-i18n-aria-label="fileControls" aria-label="手順書の操作">
+              <button class="new-button" id="newDocumentButton" type="button" data-i18n-title="homeButtonLabel" data-i18n-aria-label="homeButtonLabel" title="ホームに戻る" aria-label="ホームに戻る"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 9-7 9 7M5 10v10h14V10M10 20v-6h4v6"/></svg><span data-i18n="homeButton">ホーム</span></button>
+              <button class="new-button" id="openGuideButton" type="button" data-i18n-title="startOpenHtml" data-i18n-aria-label="startOpenHtml" title="HTMLを開いて編集" aria-label="HTMLを開いて編集"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h7l2 2h9v10H3z"/></svg><span class="editor-open-label"><span data-i18n="openPhrase">HTMLを</span><wbr><span data-i18n="openActionPhrase">開いて編集</span></span></button>
+              <button class="new-button editor-settings-button" id="settingsButton" type="button" data-i18n-title="documentSettings" title="文書設定"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16M8 5v4m8 1v4m-6 1v4"/></svg><span data-i18n="documentSettings">文書設定</span></button>
+            </div>
             <button class="export-button" id="exportButton" type="button" data-i18n="exportHtml">HTMLを書き出す</button>
           </div>
         </div>
@@ -1492,12 +1519,12 @@ SOFTWARE.</pre>
       const translations = {
         ja: {
           workspace: '作業画面', buildInfo: 'アプリ情報', appVersion: 'バージョン', appLicense: 'ライセンス', builtAt: '生成日時', licenseTextTitle: 'ライセンス全文', imageFileFallback: '画像をファイルから選択',
-          markerTools: '画像の番号', markerPlace: '画像をクリック・タップして番号を付ける', markerPlaceActive: '画像の番号を付けたい場所を選んでください。', markerCancel: '位置選択をやめる', markerCenter: '中央に番号を追加', markerLabel: '番号 {number} の説明', markerLabelPlaceholder: '例: 設定ボタン', markerHorizontal: '番号 {number} の横位置 (%)', markerVertical: '番号 {number} の縦位置 (%)', markerRemove: '番号 {number} を削除', markerNumber: '番号 {number}', markerLimit: '1枚の画像に番号を20個まで付けられます。',
+          markerTools: '画像の番号', markerPlace: '画像に番号を付ける', markerPlaceActive: '画像の番号を付けたい場所を選んでください。', markerCancel: '位置選択をやめる', markerCenter: '中央に追加', markerLabel: '番号 {number} の説明', markerLabelPlaceholder: '例: 設定ボタン', markerHorizontal: '番号 {number} の横位置 (%)', markerVertical: '番号 {number} の縦位置 (%)', markerRemove: '番号 {number} を削除', markerNumber: '番号 {number}', markerLimit: '1枚の画像に番号を20個まで付けられます。',
           choicesEnable: '選択肢で次の手順へ案内する', choiceLabel: '選択肢 {number} の文言', choiceTarget: '選択肢 {number} の移動先', choicePlaceholder: '例: 電源が入る', choicePlaceholderOther: '例: 電源が入らない', choicePickTarget: '移動先を選択', choiceMissingTarget: '移動先の手順がありません', choiceAddSteps: 'この手順とは別に、移動先の手順を2つ追加してください。', choiceMissing: '選択肢の文言と移動先を入力してください。', choiceDifferent: '2つの選択肢には別々の移動先を選んでください。', choiceExport: '手順 {step} の選択肢を確認してください。{message}', choiceNext: '次の手順を選ぶ',
           localBadge: '完全ローカル処理',
           startTitle: '手順書を作成', startLead: '文章や画像、注意事項、チェックリストを並べて手順書を作れます。HTMLファイル1つで配布でき、読む人は検索やチェックもできます。', startBlank: '新しい手順書', startOpenHtml: 'HTMLを開いて編集', resumeCurrent: '現在の手順書に戻る', templateHeading: 'テンプレートから始める', templateOperation: '操作手順', templateOperationDesc: '操作を写真付きで一手順ずつ説明。', templateInspection: '点検チェック', templateInspectionDesc: '作業の前後に確認する項目を一覧に。', templateTroubleshooting: 'トラブル対応', templateTroubleshootingDesc: '症状と対処法を順番に案内。',
           outlineTitle: '構成', outlineHelp: '選択すると編集位置へ移動します', outlineEmpty: '見出しまたは手順を追加すると、ここに構成が表示されます。',
-          editorTitle: '編集', documentSettings: '文書設定', settingFontSize: '文字サイズ', settingContentWidth: '本文幅', settingTheme: '表示テーマ', settingNormal: '標準', settingLarge: '大きめ', settingWide: '広め', settingAuto: '端末設定', settingLight: 'ライト', settingDark: 'ダーク', settingsNote: 'この設定はプレビューと書き出したHTMLにも反映されます。', mobileStructure: '構成', mobileEdit: '編集', mobilePreview: 'プレビュー', mobilePreviewLive: '編集内容を反映', mobilePreviewEmpty: '内容を追加すると、ここに閲覧時の見え方を表示します。', newDocument: '新しい手順書', openGuideHtml: 'HTMLを開く', documentTitleLabel: '手順書タイトル', documentTitlePlaceholder: '例: PC入れ替え手順',
+          editorTitle: '編集', documentSettings: '文書設定', settingFontSize: '文字サイズ', settingContentWidth: '本文幅', settingTheme: '表示テーマ', settingNormal: '標準', settingLarge: '大きめ', settingWide: '広め', settingAuto: '端末設定', settingLight: 'ライト', settingDark: 'ダーク', settingsNote: 'この設定はプレビューと書き出したHTMLにも反映されます。', mobileStructure: '構成', mobileEdit: '編集', mobilePreview: 'プレビュー', mobilePreviewLive: '編集内容を反映', mobilePreviewEmpty: '内容を追加すると、ここに閲覧時の見え方を表示します。', homeButton: 'ホーム', homeButtonLabel: 'ホームに戻る', historyControls: '編集履歴', fileControls: '手順書の操作', openPhrase: 'HTMLを', openActionPhrase: '開いて編集', documentTitleLabel: '手順書タイトル', documentTitlePlaceholder: '例: PC入れ替え手順',
           addBlock: 'ブロックを追加', blockGroupBasic: '基本', blockGroupGuide: '補足・インタラクション', insertBlock: 'ここにブロックを追加', dropImageHere: 'ここに画像を挿入', addParagraph: '文章', addHeading: '見出し', addStep: '手順', addImage: '画像', addCallout: '注意・補足', addChecklist: 'チェックリスト', addLink: 'リンク', addDetails: '折りたたみ', addTabs: 'タブ', addCode: 'コード', addDivider: '区切り',
           paragraph: '文章', heading: '見出し', step: '手順', image: '画像', callout: '注意・補足', checklist: 'チェックリスト', link: 'リンク', details: '折りたたみ', tabs: 'タブ', code: 'コード', divider: '区切り',
           paragraphPlaceholder: '説明を入力…', headingPlaceholder: '見出しを入力…', stepTitlePlaceholder: '手順のタイトル', stepBodyPlaceholder: 'この手順の説明を入力…',
@@ -1536,12 +1563,12 @@ SOFTWARE.</pre>
         },
         en: {
           workspace: 'Workspace', buildInfo: 'About this app', appVersion: 'Version', appLicense: 'License', builtAt: 'Built at', licenseTextTitle: 'Full license text', imageFileFallback: 'Choose an image from files',
-          markerTools: 'Image numbers', markerPlace: 'Mark a spot on the image', markerPlaceActive: 'Choose a spot on the image to number.', markerCancel: 'Cancel placement', markerCenter: 'Add number at center', markerLabel: 'Label for number {number}', markerLabelPlaceholder: 'Example: Settings button', markerHorizontal: 'Horizontal position for number {number} (%)', markerVertical: 'Vertical position for number {number} (%)', markerRemove: 'Remove number {number}', markerNumber: 'Number {number}', markerLimit: 'Each image can have up to 20 numbers.',
+          markerTools: 'Image numbers', markerPlace: 'Mark a spot on the image', markerPlaceActive: 'Choose a spot on the image to number.', markerCancel: 'Cancel placement', markerCenter: 'Add at center', markerLabel: 'Label for number {number}', markerLabelPlaceholder: 'Example: Settings button', markerHorizontal: 'Horizontal position for number {number} (%)', markerVertical: 'Vertical position for number {number} (%)', markerRemove: 'Remove number {number}', markerNumber: 'Number {number}', markerLimit: 'Each image can have up to 20 numbers.',
           choicesEnable: 'Offer two choices for the next step', choiceLabel: 'Choice {number} label', choiceTarget: 'Choice {number} destination', choicePlaceholder: 'Example: Power turns on', choicePlaceholderOther: 'Example: Power stays off', choicePickTarget: 'Choose a step', choiceMissingTarget: 'Destination step is missing', choiceAddSteps: 'Add two other Steps to use as destinations.', choiceMissing: 'Enter a label and choose a destination for each choice.', choiceDifferent: 'Choose a different destination for each choice.', choiceExport: 'Check the choices in Step {step}. {message}', choiceNext: 'Choose the next step',
           localBadge: 'Fully local processing',
           startTitle: 'Create a guide', startLead: 'Build a guide from text, images, notes, and checklists. Share it as one HTML file, with search and checklists that work in the browser.', startBlank: 'New guide', startOpenHtml: 'Open HTML to edit', resumeCurrent: 'Back to current guide', templateHeading: 'Start from a template', templateOperation: 'How-to guide', templateOperationDesc: 'Walk through a task with numbered steps and photos.', templateInspection: 'Inspection checklist', templateInspectionDesc: 'List the checks to make before and after a task.', templateTroubleshooting: 'Troubleshooting', templateTroubleshootingDesc: 'Guide readers from a symptom to a fix.',
           outlineTitle: 'Structure', outlineHelp: 'Select an item to move to its editor', outlineEmpty: 'Add a heading or step to show the guide structure here.',
-          editorTitle: 'Edit', documentSettings: 'Document settings', settingFontSize: 'Text size', settingContentWidth: 'Content width', settingTheme: 'Theme', settingNormal: 'Standard', settingLarge: 'Larger', settingWide: 'Wider', settingAuto: 'Device setting', settingLight: 'Light', settingDark: 'Dark', settingsNote: 'These settings are applied to Preview and exported HTML.', mobileStructure: 'Structure', mobileEdit: 'Edit', mobilePreview: 'Preview', mobilePreviewLive: 'Live from editor', mobilePreviewEmpty: 'Add content to see how the guide will look to readers.', newDocument: 'New guide', openGuideHtml: 'Open HTML', documentTitleLabel: 'Guide title', documentTitlePlaceholder: 'Example: PC replacement guide',
+          editorTitle: 'Edit', documentSettings: 'Document settings', settingFontSize: 'Text size', settingContentWidth: 'Content width', settingTheme: 'Theme', settingNormal: 'Standard', settingLarge: 'Larger', settingWide: 'Wider', settingAuto: 'Device setting', settingLight: 'Light', settingDark: 'Dark', settingsNote: 'These settings are applied to Preview and exported HTML.', mobileStructure: 'Structure', mobileEdit: 'Edit', mobilePreview: 'Preview', mobilePreviewLive: 'Live from editor', mobilePreviewEmpty: 'Add content to see how the guide will look to readers.', homeButton: 'Home', homeButtonLabel: 'Back to home', historyControls: 'Edit history', fileControls: 'Guide actions', openPhrase: 'Open HTML ', openActionPhrase: 'to edit', documentTitleLabel: 'Guide title', documentTitlePlaceholder: 'Example: PC replacement guide',
           addBlock: 'Add block', blockGroupBasic: 'Basics', blockGroupGuide: 'Guidance & interaction', insertBlock: 'Add block here', dropImageHere: 'Insert image here', addParagraph: 'Paragraph', addHeading: 'Heading', addStep: 'Step', addImage: 'Image', addCallout: 'Callout', addChecklist: 'Checklist', addLink: 'Link', addDetails: 'Details', addTabs: 'Tabs', addCode: 'Code', addDivider: 'Divider',
           paragraph: 'Paragraph', heading: 'Heading', step: 'Step', image: 'Image', callout: 'Callout', checklist: 'Checklist', link: 'Link', details: 'Details', tabs: 'Tabs', code: 'Code', divider: 'Divider',
           paragraphPlaceholder: 'Enter an explanation…', headingPlaceholder: 'Enter a heading…', stepTitlePlaceholder: 'Step title', stepBodyPlaceholder: 'Describe this step…',
@@ -2637,6 +2664,8 @@ SOFTWARE.</pre>
         const heading = document.createElement('div'); heading.className = 'image-marker-heading'; heading.textContent = t('markerTools');
         const buttons = document.createElement('div'); buttons.className = 'image-marker-actions';
         const place = document.createElement('button'); place.type = 'button'; place.className = 'button image-marker-place';
+        place.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s6-5.5 6-11a6 6 0 1 0-12 0c0 5.5 6 11 6 11ZM12 10h.01"/></svg>';
+        const placeText = document.createElement('span'); place.append(placeText);
         const add = document.createElement('button'); add.type = 'button'; add.className = 'button image-marker-add'; add.textContent = t('markerCenter');
         const hint = document.createElement('p'); hint.className = 'field-hint image-marker-hint'; hint.hidden = true; hint.setAttribute('role','status');
         buttons.append(place, add); actionBar.append(heading, buttons, hint);
@@ -2647,7 +2676,7 @@ SOFTWARE.</pre>
         function updateActions() {
           const limit = (block.markers?.length || 0) >= MAX_IMAGE_MARKERS;
           place.disabled = add.disabled = limit;
-          place.textContent = t(placing ? 'markerCancel' : 'markerPlace');
+          placeText.textContent = t(placing ? 'markerCancel' : 'markerPlace');
           place.setAttribute('aria-pressed', String(placing));
           stage.classList.toggle('is-placing', placing);
           hint.hidden = !placing && !limit;

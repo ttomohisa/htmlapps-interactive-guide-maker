@@ -12,11 +12,11 @@ Make a guide with numbered steps, pictures and checklists, then give the reader 
 2. Add a **Heading** for a section and a **Step** for each action. Use **Image** to choose a PNG, JPEG, WebP or GIF. You can also drop or paste images. Drag a block by its handle or use its **Move up / Move down** buttons.
 3. On desktop, the outline jumps to a heading or step. To insert a block between two others, hover over or focus the insertion point and use **+**. On phones, switch between **Structure / Edit / Preview** at the bottom. In **Edit**, use **Add block → Image** to open the file picker without dragging.
 4. Choose **Export HTML**. Check the filename, counts and generated size, then **Preview** in a separate tab or **Save HTML**. Send the saved file, not a link to your editor.
-5. To revise it, select **Open HTML to edit** on the start screen or **Open HTML** in the editor. An existing guide stays in place until you confirm replacement. Ordinary web pages are not editable guide files.
+5. To revise it, select **Open HTML to edit** on the start screen or in the editor. An existing guide stays in place until you confirm replacement. Ordinary web pages are not editable guide files. **Home** takes you back to the start screen without clearing the current draft.
 
 ## Mark a screenshot or add a choice
 
-- **Point out a control:** Add an Image block, turn on **Mark a spot on the image**, and click or tap the spot. Turn it on again to place another number. Add a short note to match the number. For keyboard entry, use **Add number at center**, then adjust the X and Y percentages. The notes appear below the image in the guide.
+- **Point out a control:** Add an Image block, turn on **Mark a spot on the image**, and click or tap the spot. Turn it on again to place another number. Add a short note to match the number. For keyboard entry, use **Add at center**, then adjust the X and Y percentages. The notes appear below the image in the guide.
 - **Send readers to the right step:** In a Step block, turn on **Offer two choices for the next step**. Give each choice a label and send it to a different Step. For example, send “Picture appears” to setup and “Still no picture” to checking the cable. Each choice jumps within the same guide. If you delete a destination, fix that choice or turn the choices off to remove them before exporting. Use v1.1.0 or later when reopening guides that use these features.
 
 [See the choices in phone preview](assets/screenshot-mobile.png)

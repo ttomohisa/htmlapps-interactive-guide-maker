@@ -7,9 +7,9 @@ Use the readable HTML asset from the GitHub release, or extract the release ZIP 
 ## Verification flow
 
 1. Run the template build on Windows and open `dist/index.html` directly with `file://`.
-2. Confirm the supplied favicon / upper-left icon is used and no external runtime request occurs.
-3. With no draft, confirm the start screen offers Blank guide, Open HTML, How-to guide, Inspection checklist, and Troubleshooting. Open each template and confirm it creates ordinary editable blocks.
-4. From a non-empty guide, choose New guide and confirm the current guide remains intact until a replacement choice is confirmed.
+2. Confirm the supplied favicon / upper-left icon is used and no external runtime request occurs. On desktop, the local-processing badge appears on the start screen, disappears without leaving a gap in the editor, and reappears when returning to the start screen. On phones it remains hidden in both places. Check that Home, Open HTML to edit, Document settings and Export HTML have readable labels and distinct hit targets at 650px, 320px and a normal desktop width.
+3. With no draft, confirm the start screen offers New guide, Open HTML to edit, How-to guide, Inspection checklist, and Troubleshooting. Open each template and confirm it creates ordinary editable blocks.
+4. From a non-empty guide, choose **Home**, then **Back to current guide** and confirm all changes remain. Return to Home and choose **New guide**; verify the current guide remains intact until replacement is confirmed.
 5. Create a guide containing text, a Heading, a Step, an Image, and at least one interactive block.
 6. Open Document settings and verify text size, content width, and Auto / Light / Dark theme update Preview and survive export/import.
 7. Confirm image file selection, drag & drop, clipboard paste, replace, remove, Undo / Redo, reordering, auto-save, and Japanese / English switching still work.
@@ -21,7 +21,7 @@ Use the readable HTML asset from the GitHub release, or extract the release ZIP 
 13. Inspect the exported source and confirm `<meta name="interactive-guide-maker" content="1">` exists.
 14. Confirm the inert `#interactive-guide-source` element exists with `data-encoding="base64"`. Decode it and verify `signature: "interactive-guide-maker"`, `schemaVersion: 1`, document state, and referenced image assets are present.
 15. Confirm viewer image elements are hydrated from the embedded asset payload and full image Base64 data is not duplicated into normal image `src` markup in the exported source.
-16. Return to the editor, choose **Open HTML**, select the exported file, and confirm title, blocks, tab contents, and images are restored.
+16. Return to the editor, choose **Open HTML to edit**, select the exported file, and confirm title, blocks, tab contents, and images are restored.
 17. Edit the restored guide and export again. Confirm the second exported HTML remains reopenable.
 18. While a non-empty guide is open, import another compatible guide and confirm replacement is requested before the current guide changes.
 19. Try a generic HTML file and confirm it is rejected without replacing the current guide.

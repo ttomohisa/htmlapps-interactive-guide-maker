@@ -48,7 +48,7 @@ v0.6.0 added round-trip editing, v0.7.0 added the dedicated smartphone workspace
 15. Preview the generated standalone viewer.
 16. Save the viewer as one `.html` file.
 17. Open that HTML independently in a browser and use contents, search, checklists, Tabs, Details, code copy, image zoom, theme switching, and Print.
-18. Reopen an exported Interactive Guide Maker HTML with **Open HTML**, confirm replacement when needed, and continue editing the restored blocks and images.
+18. Reopen an exported Interactive Guide Maker HTML with **Open HTML to edit**, confirm replacement when needed, and continue editing the restored blocks and images.
 19. Re-export the edited guide as the next standalone HTML file.
 20. Start a new blank guide after confirming replacement when the current guide contains content.
 
@@ -95,7 +95,7 @@ v0.6.0 added round-trip editing, v0.7.0 added the dedicated smartphone workspace
 ### Start screen and templates
 
 - When no draft content exists, show a start screen instead of an unexplained empty editor.
-- Offer Blank guide, Open HTML, How-to guide, Inspection checklist, and Troubleshooting.
+- Offer New guide, Open HTML to edit, How-to guide, Inspection checklist, and Troubleshooting.
 - Opening the start screen from a non-empty guide must not destroy current work until a replacement choice is confirmed.
 - Templates create ordinary editable blocks and do not introduce template-only runtime behavior.
 
@@ -114,7 +114,7 @@ v0.6.0 added round-trip editing, v0.7.0 added the dedicated smartphone workspace
 
 ### Mobile workspace
 
-- At `max-width: 640px`, use a fixed bottom navigation with **Structure / Edit / Preview**.
+- At up to 640 CSS px wide, or up to 600 CSS px high with a coarse pointer, use a fixed bottom navigation with **Structure / Edit / Preview**.
 - Show only the current mobile workspace screen; do not vertically stack the entire Structure panel over the editor.
 - Keep the bottom navigation above `env(safe-area-inset-bottom)` and reserve enough document padding so it does not hide content.
 - In Edit, expose a dedicated **Add block** floating action that opens a bottom-sheet block picker.
@@ -251,7 +251,7 @@ Image binary data must not be copied into every Undo history snapshot.
 - Keep a restrictive CSP with `connect-src 'none'`.
 - Preserve direct `file://` operation.
 - Ctrl/Cmd+S opens the Export HTML flow rather than implying cloud/project-file save.
-- **Open HTML** accepts only HTML files carrying the Interactive Guide Maker marker and embedded editable source payload.
+- **Open HTML to edit** accepts only HTML files carrying the Interactive Guide Maker marker and embedded editable source payload.
 - Import parses the selected HTML with `DOMParser`; scripts in the imported file are not executed.
 - Opening a compatible HTML replaces the current guide only after confirmation when the current guide is non-empty.
 
@@ -413,7 +413,7 @@ Use a two-column workspace:
 - Left: Structure panel showing Headings and Steps.
 - Right: document title, block editor, add-block actions.
 
-Image settings remain contextual inside the selected Image block. Keep a single editing surface, with a restrained toolbar and one primary Export button. Drag previews must distinguish the block in hand from its destination; the existing Move up / Move down buttons remain usable with a keyboard.
+Image settings remain contextual inside the selected Image block. Keep a single editing surface. Separate Undo/Redo from Home, Open HTML to edit and Document settings; keep Export HTML as the sole primary toolbar action. Home opens the start screen without clearing edits. Drag previews must distinguish the block in hand from its destination; the existing Move up / Move down buttons remain usable with a keyboard.
 
 ## 9. Smartphone UX
 
@@ -431,7 +431,7 @@ Image settings remain contextual inside the selected Image block. Keep a single 
 - Help open and close controls retain localized accessible names and matching tooltips in both languages.
 - Keep the same header font and type size for both languages. Do not show the app version in the header or truncate the title at 320px.
 - End Help with a disclosure showing version, MIT license text and the actual UTC build time from the embedded build manifest. The desktop footer shows the canonical version, MIT and GitHub. Hide the footer and local-processing badge on phones.
-- Use the canonical app icon and Browser Kitty green (`#16624F`). Keep the local-processing badge on the right above the desktop workspace; do not duplicate it in the title.
+- Use the canonical app icon and Browser Kitty green (`#16624F`). Show the local-processing badge only above the desktop start screen, aligned right. Do not reserve space for it in the editor or duplicate it in the title.
 
 - Visible keyboard focus.
 - Proper labels / accessible names.
@@ -514,7 +514,7 @@ Image settings remain contextual inside the selected Image block. Keep a single 
 - Zero or one Details block has no bulk control; two or many support localized all-open, all-closed, mixed-state, rapid-repeat and native-toggle synchronization without scrolling or persistence.
 - Editor, Export dialog, and viewer remain usable at 320px width without horizontal scrolling.
 - Exported HTML contains the Interactive Guide Maker marker and versioned editable source payload.
-- Exported HTML can be reopened through **Open HTML**, restoring title, all supported blocks, and referenced images.
+- Exported HTML can be reopened through **Open HTML to edit**, restoring title, all supported blocks, and referenced images.
 - Importing a compatible HTML while another guide is non-empty requires replacement confirmation.
 - Generic/non-Interactive-Guide-Maker HTML is rejected without replacing the current guide.
 - A newer unsupported `schemaVersion` is rejected without replacing the current guide.
@@ -522,6 +522,7 @@ Image settings remain contextual inside the selected Image block. Keep a single 
 - In offline preview and export, image markers align with the same points after resizing; their descriptions are readable without a pointer. Keyboard and touch can add and adjust markers in the editor.
 - Verify Step choices navigate to the same block after reordering, block export when a destination is deleted, and survive editable export/import with the image markers.
 - Help explains that the exported HTML itself is the file used to resume editing.
+- In both languages, the local-processing badge appears on the desktop start screen only. The open editor and mobile start screen neither show the badge nor reserve space for it.
 - At 320px and on desktop, verify the complete localized header title, keyboard focus, Help dismissal and reachable About disclosure. Version and UTC must agree with the embed, not a hard-coded date.
 - After one save completes, edit again and reload before the debounce finishes. Where recovery storage is available, the newest title and guide content should open.
 - In a newly downloaded viewer, confirm that the search result snippet for `Zero results   across sites` contains the original words with single spaces.

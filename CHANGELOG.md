@@ -4,7 +4,7 @@
 
 - Add numbered markers and short explanations to screenshots. Positions follow the image as it is resized; the original pixels do not change.
 - Offer two named choices in a Step to guide readers to different Steps in the same file. Reordering keeps destinations, and missing destinations must be fixed before export.
-- A short start-screen description explains that the guide is saved as one HTML file. Start blank, reopen an exported HTML, or choose a template from the same screen. The desktop editor keeps its outline and block controls; the phone keeps its three editing tabs, touch insertion sheet and file picker.
+- A short start-screen description explains that the guide is saved as one HTML file. Start blank, reopen an exported HTML, or choose a template from the same screen. The desktop editor keeps its outline and block controls; the phone keeps its three editing tabs, touch insertion sheet and file picker. Show the local-processing note on the desktop start screen only. Clarify the editor toolbar so Home returns without clearing edits and Open HTML to edit has the same name on both screens.
 - Bring the header, Help and desktop footer in line with Browser Kitty. Release information lives at the end of Help, with the version, MIT license and actual build time in UTC.
 - Keep the app information and full MIT license reachable at the bottom of Help when scrolling or using the keyboard.
 - Keep draft recovery from reopening an older IndexedDB copy when a newer local recovery copy is available after a quick reload. Previously saved drafts and schema-1 guide HTML remain readable.

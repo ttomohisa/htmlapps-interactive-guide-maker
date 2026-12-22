@@ -62,10 +62,64 @@ async function legacyDraft(browser, stored) {
     assert.equal(await p.locator('.image-preview').getAttribute('src'),'data:image/png;base64,'+png.buffer.toString('base64'));
   } finally{await ctx.close();}
 }
+async function checkPrivacyBadge(p, visible, stage) {
+  assert.equal(await p.locator('.local-badge').isVisible(), visible, stage + ': the badge appears only on desktop home');
+  if (!visible) assert.equal(await p.locator('.privacy-line').isVisible(), false, stage + ': no visible or empty badge row');
+}
+async function auditEditorButtons(p,mobile,lang,label) {
+  const $=selector=>p.locator(selector);
+  const names=lang==='ja'
+    ? {newDocumentButton:'ホームに戻る',openGuideButton:'HTMLを開いて編集',settingsButton:'文書設定',exportButton:'HTMLを書き出す'}
+    : {newDocumentButton:'Back to home',openGuideButton:'Open HTML to edit',settingsButton:'Document settings',exportButton:'Export HTML'};
+  await $('.editor-head').scrollIntoViewIfNeeded();
+  const boxes=[];
+  for (const [id,name] of Object.entries(names)) {
+    const control=$('#'+id);
+    assert.ok((await control.innerText()).trim(), label+' visible text on '+id);
+    assert.equal(await p.getByRole('button',{name,exact:true}).getAttribute('id'),id,label+' action announces its purpose');
+    const area=await control.evaluate(el=>{
+      const box=el.getBoundingClientRect();
+      const text=el.scrollWidth<=el.clientWidth+1;
+      return {x:box.x,y:box.y,width:box.width,height:box.height,text,viewport:innerWidth};
+    });
+    assert.ok(area.width >= (mobile ? 44 : 32) && area.height >= (mobile ? 44 : 32),label+' usable hit area on '+id+': '+JSON.stringify(area));
+    assert.ok(area.text && area.x >= -1 && area.x+area.width <= area.viewport+1,label+' label is not clipped: '+id);
+    boxes.push(area);
+  }
+  for (const [i,a] of boxes.entries()) for (const b of boxes.slice(0,i)) {
+    const overlap=Math.min(a.x+a.width,b.x+b.width)>Math.max(a.x,b.x)+1 && Math.min(a.y+a.height,b.y+b.height)>Math.max(a.y,b.y)+1;
+    assert.ok(!overlap,label+': toolbar actions do not overlap');
+  }
+}
+async function checkEditorEntryActions(p, mobile, lang, label) {
+  const $ = selector => p.locator(selector);
+  const current = await title(p).inputValue();
+  await auditEditorButtons(p,mobile,lang,label);
+  await $('#settingsButton').focus();
+  await p.keyboard.press('Enter');
+  await $('#settingsDialog').waitFor();
+  await checkPrivacyBadge(p,false,label+' document settings');
+  await p.keyboard.press('Escape');
+  await $('#settingsDialog').waitFor({state:'hidden'});
+
+  await $('#newDocumentButton').focus();
+  await p.keyboard.press('Enter');
+  await $('#startScreen').waitFor();
+  await checkPrivacyBadge(p,!mobile,label+' return to home');
+  await p.waitForFunction(() => document.activeElement?.id === 'startBlankButton');
+  await $('#resumeCurrentButton').focus();
+  await p.keyboard.press('Enter');
+  await $('#startScreen').waitFor({state:'hidden'});
+  await p.waitForFunction(() => document.activeElement?.id === 'newDocumentButton');
+  await checkPrivacyBadge(p,false,label+' resume editing');
+  assert.equal(await title(p).inputValue(),current,'returning from home preserves the current draft');
+}
 async function fixtureExport(p, mobile, lang, label) {
   const $ = s => p.locator(s);
   await point($('#startBlankButton'), mobile);
+  await checkPrivacyBadge(p,false,label+' first editor entry');
   await title(p).fill('受付メモ');
+  await checkEditorEntryActions(p,mobile,lang,label);
   await add(p, 'paragraph', mobile);
   await $('.block-textarea').fill(sourceText);
   await add(p, 'heading', mobile);
@@ -103,12 +157,15 @@ async function fixtureExport(p, mobile, lang, label) {
   if (mobile) {
     await point($('[data-mobile-tab="outline"]'), true);
     assert.match(await $('#outlineList').innerText(), /Materials/);
+    await checkPrivacyBadge(p,false,label+' outline');
     await point($('[data-mobile-tab="preview"]'), true);
     assert.match(await $('#mobilePreviewContent').innerText(), /Zero results/);
+    await checkPrivacyBadge(p,false,label+' mobile preview');
     await point($('[data-mobile-tab="edit"]'), true);
     if (await p.evaluate(()=>matchMedia('(pointer:coarse)').matches)) {
       await p.setViewportSize({width:844,height:390});
       await $('#mobileTabbar').waitFor(); await fit(p,'touch landscape');
+      await auditEditorButtons(p,true,lang,label+' touch landscape toolbar');
       assert.equal(await $('footer').isVisible(),false); assert.equal(await $('.local-badge').isVisible(),false);
       await point($('[data-mobile-tab="preview"]'),true);
       assert.match(await $('#mobilePreviewContent').innerText(),/Materials/);
@@ -119,6 +176,7 @@ async function fixtureExport(p, mobile, lang, label) {
   }
   await hasSaved(p); await p.reload();
   await p.waitForFunction(() => document.querySelector('#documentTitle')?.value === '受付メモ');
+  await checkPrivacyBadge(p,false,label+' reload existing draft');
   assert.deepEqual(await ordered(p), editedIds);
   assert.equal(await $('.block-textarea').inputValue(), sourceText);
   assert.equal(await $('.image-name').innerText(), 'workshop.png');
@@ -140,6 +198,7 @@ async function fixtureExport(p, mobile, lang, label) {
   await p.keyboard.press('Escape');
   const v = await p.context().newPage();
   await v.goto(pathToFileURL(file).href);
+  await checkPrivacyBadge(v,false,label+' standalone reader');
   await v.locator('#guideSearch').fill('ReSuLtS');
   assert.equal(await v.locator('.search-result span').textContent(), 'Zero results across sites 保存', 'do not corrupt lowercase s; collapse only whitespace');
   await v.locator('.search-result').click();
@@ -178,6 +237,22 @@ async function fixtureExport(p, mobile, lang, label) {
     assert.equal(await $('.block-textarea').inputValue(), sourceText, 'genuine previous-version standalone reopens');
   }
 }
+async function compactDesktop(browser, lang) {
+  const ctx=await browser.newContext({viewport:{width:650,height:720},locale:lang,reducedMotion:'reduce'});
+  try {
+    const p=await ctx.newPage();
+    p.setDefaultTimeout(7000);
+    await p.goto(editor);
+    await p.locator('#startBlankButton').waitFor();
+    if(await p.locator('html').getAttribute('lang')!==lang)await p.locator('#languageButton').click();
+    await checkPrivacyBadge(p,true,lang+' 650px home');
+    await p.locator('#startBlankButton').click();
+    await checkPrivacyBadge(p,false,lang+' 650px editor');
+    await auditEditorButtons(p,false,lang,lang+' 650px editor toolbar');
+    await fit(p,lang+' compact desktop');
+    console.log('ok - '+engine+' '+lang+'-650: compact desktop toolbar');
+  } finally { await ctx.close(); }
+}
 (async () => {
   fs.mkdirSync(evidence,{recursive:true});
   const browser = await engines[engine].launch(process.env.GUIDE_BROWSER_PATH ? {executablePath:process.env.GUIDE_BROWSER_PATH} : {});
@@ -189,15 +264,26 @@ async function fixtureExport(p, mobile, lang, label) {
       ctx.on('page', p=>p.on('pageerror',err=>errors.push(err.message)));
       await ctx.route(/^https?:/, r=>{network.push(r.request().url());return r.abort('internetdisconnected');});
       try {
-        const p = await ctx.newPage(); p.setDefaultTimeout(7000); await p.goto(editor);
+        const p = await ctx.newPage(); p.setDefaultTimeout(7000);
+        // Arm the native chooser interception before fast Enter key activation.
+        p.on('filechooser', () => {});
+        await p.goto(editor);
         await p.locator('#startBlankButton').waitFor();
         if(await p.locator('html').getAttribute('lang') !== lang)await p.locator('#languageButton').click();
+        await checkPrivacyBadge(p,!mobile,label+' fresh home');
         await fit(p, 'start ' + label); await p.screenshot({path:path.join(evidence,label+'-start.png')});
+        await p.locator('#startBlankButton').focus();
+        await p.keyboard.press('Tab');
+        assert.equal(await p.evaluate(()=>document.activeElement?.id),'startOpenHtmlButton',label+' keyboard can reach the adjacent Open action');
+        await choose(p,()=>p.keyboard.press('Enter'),[]);
+        assert.equal(await p.locator('#startScreen').isVisible(),true,label+' cancelling Open keeps start screen');
+        await checkPrivacyBadge(p,!mobile,label+' after cancelling home picker');
         await fixtureExport(p,mobile,lang,label);
         assert.deepEqual(errors,[],'uncaught browser errors');assert.deepEqual(network,[],'unexpected external traffic');
-        console.log('ok - '+engine+' '+label+': editor, native picker, reorder, fast reload, saved guide, viewer, recovery and offline checks');
+        console.log('ok - '+engine+' '+label+': home-only badge, toolbar, native picker, reorder, fast reload, saved guide, viewer, recovery and offline checks');
       } finally {await ctx.close();}
     }
+    await compactDesktop(browser,'ja'); await compactDesktop(browser,'en');
     await legacyDraft(browser,true); await legacyDraft(browser,false);
     console.log('ok - '+engine+': unchanged legacy IndexedDB and localStorage drafts, image bytes and old-store precedence');
   } finally {await browser.close();}
