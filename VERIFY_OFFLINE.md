@@ -34,13 +34,20 @@ Use the readable HTML asset from the GitHub release, or extract the release ZIP 
 26. Inspect CSP in both editor build and exported viewer and confirm `connect-src 'none'`; confirm no external script, stylesheet, font, image, analytics, or telemetry dependency is present.
 
 
+## Numbered screenshots and two-choice links
+
+1. Add a PNG. Activate the image marking mode and click or tap next to a visible feature. Go back using only the keyboard, add a number at center and set X/Y and a short explanation. Delete the first number and confirm the second renumbers to 1. Test Undo and Redo.
+2. Replace the PNG and confirm the numbers remain attached to the block. Remove the image and confirm the numbers clear. Undo and verify the image and numbers return. Resize from desktop to 320px and check that numbers follow the image and explanations remain readable.
+3. Make three Steps. In the first, enable two choices, give each a label and point them to the remaining two Steps. Confirm the current Step is not listed in the destination select and that two choices cannot be exported with the same destination. Preview and follow each choice; then reorder destinations and confirm the same targets are reached. Delete a destination, check that export is blocked, then undo or set a valid target and export.
+4. Open the downloaded HTML offline. Check that both links work, that the legend and numbers are visible, and that print preview does not clip them. Search for a marker explanation and a choice label. Re-import that HTML and confirm both features remain editable; reload and export again to check both routes. Confirm an older schema-1 guide with neither field still imports.
+
 ## Expected runtime network behavior
 
 The app and exported viewer do not initiate runtime network requests. User-created links may navigate away only when the reader explicitly activates them. Opening an exported guide reads only the user-selected local HTML file.
 
 ## Outside the current scope
 
-Image annotation, persistent viewer checklist progress, and table blocks are not implemented.
+Freehand image drawing, persistent viewer checklist progress, and table blocks are not implemented.
 
 ## Mobile workspace checks
 

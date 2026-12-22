@@ -4,7 +4,7 @@
 
 Make a guide with numbered steps, pictures and checklists, then give the reader a single HTML file. They can open it in a browser without the editor, an account or an internet connection. To revise the guide later, open that same file in the editor.
 
-[![Book club check-in guide, open in the desktop editor](assets/screenshot-en.png)](https://ttomohisa.github.io/htmlapps-interactive-guide-maker/)
+[![Projector troubleshooting guide with numbered image markers in the desktop editor](assets/screenshot-en.png)](https://ttomohisa.github.io/htmlapps-interactive-guide-maker/)
 
 ## Make your first guide
 
@@ -14,9 +14,16 @@ Make a guide with numbered steps, pictures and checklists, then give the reader 
 4. Choose **Export HTML**. Check the filename, counts and generated size, then **Preview** in a separate tab or **Save HTML**. Send the saved file, not a link to your editor.
 5. To revise it, select **Open HTML to edit** on the start screen or **Open HTML** in the editor. An existing guide stays in place until you confirm replacement. Ordinary web pages are not editable guide files.
 
+## Mark a screenshot or add a choice
+
+- **Point out a control:** Add an Image block, turn on **Mark a spot on the image**, and click or tap the spot. Turn it on again to place another number. Add a short note to match the number. For keyboard entry, use **Add number at center**, then adjust the X and Y percentages. The notes appear below the image in the guide.
+- **Send readers to the right step:** In a Step block, turn on **Offer two choices for the next step**. Give each choice a label and send it to a different Step. For example, send “Picture appears” to setup and “Still no picture” to checking the cable. Each choice jumps within the same guide. If you delete a destination, fix that choice or turn the choices off to remove them before exporting. Use v1.1.0 or later when reopening guides that use these features.
+
+[See the choices in phone preview](assets/screenshot-mobile.png)
+
 ## What readers can do
 
-Headings and steps form a table of contents. Readers can find text inside tabs or collapsed details, tick checklist items, enlarge images, copy code and print. With two or more Details blocks they can expand or collapse them together. Checklist ticks and disclosure states last only for the current viewing session.
+Headings and steps form a table of contents. Search includes text inside tabs and collapsed details, along with the notes for numbered images and the labels on choices. Readers can also tick checklist items, enlarge images, copy code and print. With two or more Details blocks they can expand or collapse them together. Checklist ticks and disclosure states last only for the current viewing session.
 
 Use **Document settings** to set the guide's text size, width and initial theme. The editor has eleven block types: Paragraph, Heading, Step, Image, Callout, Checklist, Link, Details, Tabs, Code and Divider. On phones, **Preview** shows current edits without downloading a guide.
 

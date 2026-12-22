@@ -2,7 +2,9 @@
 
 ## [1.1.0] - 2026-12-23
 
-- Start a blank guide, reopen an exported HTML, or choose a template from a compact start screen. The desktop editor keeps its outline and block controls; the phone keeps its three editing tabs, touch insertion sheet and file picker.
+- Add numbered markers and short explanations to screenshots. Positions follow the image as it is resized; the original pixels do not change.
+- Offer two named choices in a Step to guide readers to different Steps in the same file. Reordering keeps destinations, and missing destinations must be fixed before export.
+- A short start-screen description explains that the guide is saved as one HTML file. Start blank, reopen an exported HTML, or choose a template from the same screen. The desktop editor keeps its outline and block controls; the phone keeps its three editing tabs, touch insertion sheet and file picker.
 - Bring the header, Help and desktop footer in line with Browser Kitty. Release information lives at the end of Help, with the version, MIT license and actual build time in UTC.
 - Keep draft recovery from reopening an older IndexedDB copy when a newer local recovery copy is available after a quick reload. Previously saved drafts and schema-1 guide HTML remain readable.
 - In newly exported guides, search result snippets preserve the letter `s` and collapse whitespace correctly. To update a previously shared guide, reopen and export it again.

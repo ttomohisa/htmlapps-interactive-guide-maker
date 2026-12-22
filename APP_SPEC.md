@@ -36,7 +36,7 @@ v0.6.0 added round-trip editing, v0.7.0 added the dedicated smartphone workspace
 3. Give the guide a title.
 4. Add Paragraph, Heading, Step, Image, Callout, Checklist, Link, Details, Tabs, Code, or Divider blocks. On desktop, hover between blocks and use the compact icon picker when an exact insertion position is needed.
 5. Add images with file selection, drag & drop, or clipboard paste. When dragging over the desktop editor, preview the insertion line and drop at the intended position.
-6. Add collapsible Details, platform/variant Tabs, and Code blocks where useful.
+6. Add numbered markers to images and two jumps within a Step where useful. Details, Tabs and Code remain separate block types.
 7. Tabs may contain multiple Paragraph, Callout, Checklist, Link, Code, and Divider blocks; Tabs cannot contain Tabs.
 8. Adjust image alt text, caption, display width, and alignment.
 9. Edit the remaining guide content and guide-specific settings.
@@ -147,6 +147,13 @@ v0.6.0 added round-trip editing, v0.7.0 added the dedicated smartphone workspace
 - Image removal is Undo-capable.
 - Duplicating an Image block may share the same immutable image asset in memory/storage until one copy is replaced.
 
+### Numbered image markers
+
+- Attach ordered markers to the Image block, not to the image asset. Positions use X/Y percentages relative to the displayed image; resizing the guide or image must not move markers off their intended spots.
+- Mark a position by clicking/tapping the image when marking mode is enabled; the mode exits after one placement. Keyboard users can add a marker at center and edit the X/Y percentages. Each marker has an optional explanation, up to 140 characters. Permit up to 20 markers per image. Deleting one renumbers the remainder.
+- Replacing the image preserves markers on that block; removing the image clears them. Undo/Redo, draft reload and editable export/import preserve the corresponding marker state.
+- The mobile preview and exported viewer render numbered markers and a legend without changing the original image bytes. Use the number itself when a note is blank. The exported viewer also shows numbers in the enlarged image.
+
 ### Image asset storage
 
 Image binary data must not be copied into every Undo history snapshot.
@@ -163,6 +170,13 @@ Image binary data must not be copied into every Undo history snapshot.
 - Step numbers are calculated from current Step block order.
 - Moving or deleting steps automatically updates displayed numbering.
 - Step titles appear in the Structure panel.
+
+### Two-choice step links
+
+- A Step may offer exactly two choices. Each needs a non-empty label and a destination that is a different Step in the same guide. Destinations must be distinct from each other. Other block types and the current Step are not destinations; targets use stable Step IDs, not list positions.
+- Clicking a choice in preview or in the exported guide navigates to its target. It does not hide other steps or record a reader decision.
+- Reordering Steps keeps existing links attached to their intended Steps. Deleting a target leaves the choice incomplete; prohibit export until both destinations and labels are valid again, or the author disables choices.
+- Include choices in local drafts, Undo/Redo and the editable export payload. Turning choices off removes both labels and destinations, and Undo restores them. Omitted choices mean the Step is linear.
 
 ### Callout block
 
@@ -256,7 +270,7 @@ Image binary data must not be copied into every Undo history snapshot.
 - Viewer images are hydrated from the same embedded asset payload used for round-trip editing, avoiding a second full copy of each image in the exported HTML.
 - Viewer runtime must not fetch external assets and must use a restrictive CSP including `connect-src 'none'`.
 - Generate an automatic Contents list from top-level Heading and Step blocks.
-- Full-text search covers top-level content, including closed Details, and content inside Tabs. Result snippets collapse runs of whitespace without changing letters such as lowercase `s`. Selecting a Details result opens only that matching disclosure before scrolling and highlighting. Selecting a nested Tab result still activates the owning Tab before navigation. Empty or unmatched searches leave content state unchanged.
+- Full-text search covers top-level content, including closed Details, image marker notes, choice labels, and content inside Tabs. Result snippets collapse runs of whitespace without changing letters such as lowercase `s`. Selecting a Details result opens only that matching disclosure before scrolling and highlighting. Selecting a nested Tab result still activates the owning Tab before navigation. Empty or unmatched searches leave content state unchanged.
 - Viewer Checklists are interactive but their checked state remains session-only.
 - Details uses native disclosure behavior and starts closed on each viewer load.
 - When the generated viewer contains at least two Details blocks, show a native **Expand all details** / **Collapse all details** button beside Print (Japanese: **すべての詳細を開く** / **すべての詳細を閉じる**). With any closed Details, the action opens all; with all open, it closes all. Derive its label and `aria-expanded` from live disclosure states after bulk actions, individual toggles, and search navigation.
@@ -289,7 +303,16 @@ Editor history state keeps image references rather than payloads:
     "blocks": [
       { "id": "uuid", "type": "paragraph", "text": "" },
       { "id": "uuid", "type": "heading", "text": "" },
-      { "id": "uuid", "type": "step", "title": "", "text": "" },
+      {
+        "id": "uuid",
+        "type": "step",
+        "title": "",
+        "text": "",
+        "choices": [
+          { "label": "Picture appears", "targetId": "start-show" },
+          { "label": "No picture", "targetId": "check-cable" }
+        ]
+      },
       {
         "id": "uuid",
         "type": "image",
@@ -297,7 +320,8 @@ Editor history state keeps image references rather than payloads:
         "alt": "",
         "caption": "",
         "width": "normal",
-        "alignment": "left"
+        "alignment": "left",
+        "markers": [{ "x": 57, "y": 40, "label": "Input" }]
       },
       { "id": "uuid", "type": "callout", "variant": "note", "text": "" },
       {
@@ -355,7 +379,7 @@ The exported guide embeds the same logical snapshot inside a versioned envelope:
 }
 ```
 
-The JSON is UTF-8 encoded, Base64 encoded, and stored in an inert `application/json` script element. The viewer uses the embedded asset table to hydrate image elements, and the editor uses the same payload when the HTML is reopened.
+The `choices` and `markers` fields are optional additions to schema 1. Exports without those fields remain valid. Use v1.1.0 or later to edit and retain the new content. The JSON is UTF-8 encoded, Base64 encoded, and stored in an inert `application/json` script element. The viewer uses the embedded asset table to hydrate image elements, and the editor uses the same payload when the HTML is reopened.
 
 ## 6. Persistence
 
@@ -437,7 +461,8 @@ Image settings remain contextual inside the selected Image block. Keep a single 
 
 ## 12. Non-goals
 
-- Image annotation / numbered markers.
+- Freehand image drawing or modifying source image pixels.
+- Arbitrary branching scripts, automatic path selection, or persisted reader choices.
 - Automatic image compression or quality changes.
 - Arbitrary deep block nesting; Tabs inside Tabs are not supported.
 - User-created template libraries.
@@ -494,6 +519,8 @@ Image settings remain contextual inside the selected Image block. Keep a single 
 - Generic/non-Interactive-Guide-Maker HTML is rejected without replacing the current guide.
 - A newer unsupported `schemaVersion` is rejected without replacing the current guide.
 - Re-export after import preserves the round-trip path.
+- In offline preview and export, image markers align with the same points after resizing; their descriptions are readable without a pointer. Keyboard and touch can add and adjust markers in the editor.
+- Verify Step choices navigate to the same block after reordering, block export when a destination is deleted, and survive editable export/import with the image markers.
 - Help explains that the exported HTML itself is the file used to resume editing.
 - At 320px and on desktop, verify the complete localized header title, keyboard focus, Help dismissal and reachable About disclosure. Version and UTC must agree with the embed, not a hard-coded date.
 - After one save completes, edit again and reload before the debounce finishes. Where recovery storage is available, the newest title and guide content should open.
@@ -503,4 +530,4 @@ Image settings remain contextual inside the selected Image block. Keep a single 
 
 - **v0.8.0:** starter templates, polished empty/complete states, document appearance settings.
 - **v1.0.0:** first stable release, full regression, icon-organized bottom add-block area, between-block insertion, position-aware image drops, and exported Contents fix.
-- **v1.1.0:** Browser Kitty workspace and Help update; corrected viewer search snippets and recovery of the newest available local draft.
+- **v1.1.0:** Browser Kitty workspace and Help update; numbered image markers, two-choice Step links, corrected search snippets and recovery of the newest available local draft.
