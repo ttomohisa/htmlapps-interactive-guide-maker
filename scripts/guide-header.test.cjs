@@ -17,7 +17,7 @@ for (const language of ['ja', 'en']) {
     for (let count = 0; count < 4; count++) {
       const current = app.document.documentElement.lang;
       assert.equal(app.el('languageButton').textContent, current === 'ja' ? 'EN' : 'JA');
-      assert.equal(app.el('versionBadge').textContent, `v${config.version}`);
+      assert.equal(app.el('helpVersion').textContent, `v${config.version}`);
       app.el('languageButton').click();
       assert.equal(app.document.documentElement.lang, current === 'ja' ? 'en' : 'ja');
       assert.equal(app.storage.get(`${config.slug}:language`), app.document.documentElement.lang);
@@ -49,12 +49,19 @@ for (const language of ['ja', 'en']) {
     }
   });
 }
-test('header fallback and embedded release metadata agree with canonical config', async () => {
+test('release metadata in Help and footer agrees with canonical config', async () => {
   const html = loadHtml(filename);
   assert.match(config.version, /^\d+\.\d+\.\d+$/);
-  assert.equal(html.match(/id="versionBadge">([^<]+)/)[1], `v${config.version}`);
+  assert.ok(!html.match(/<header[\s\S]*?<\/header>/)[0].includes('versionBadge'));
+  assert.ok(html.includes('id="footerVersion"'));
   const app = createApp(filename); await app.settle();
   assert.equal(app.run('APP_CONFIG.version'), config.version);
-  assert.equal(app.el('versionBadge').textContent, `v${config.version}`);
-  if (!filename.endsWith('index.template.html')) assert.equal(app.run('BUILD_MANIFEST.app.version'), config.version);
+  assert.equal(app.el('helpVersion').textContent, `v${config.version}`);
+  assert.equal(app.el('footerVersion').textContent, `v${config.version}`);
+  assert.equal(app.el('licenseText').textContent.trim(), fs.readFileSync(path.join(root, 'LICENSE'), 'utf8').trim());
+  if (!filename.endsWith('index.template.html')) {
+    assert.equal(app.run('BUILD_MANIFEST.app.version'), config.version);
+    const utc = new Date(app.run('BUILD_MANIFEST.generatedAtUtc')).toISOString().slice(0, 19).replace('T', ' ') + ' UTC';
+    assert.equal(app.el('buildTime').textContent, utc);
+  }
 });

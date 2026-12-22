@@ -1,6 +1,10 @@
 # Offline verification — Interactive Guide Maker
 
-## v1.0.0 verification flow
+## Open the editor offline
+
+Use the readable HTML asset from the GitHub release, or extract the release ZIP and open `dist/index.html` directly in a browser. The compressed HTML asset is another edition of the **editor**, not a sample guide. Inside the editor, **Save HTML** produces the file a reader needs. It opens on its own and also contains the editable source.
+
+## Verification flow
 
 1. Run the template build on Windows and open `dist/index.html` directly with `file://`.
 2. Confirm the supplied favicon / upper-left icon is used and no external runtime request occurs.
@@ -24,23 +28,26 @@
 20. Try a source payload with a higher `schemaVersion` and confirm it is rejected as a newer unsupported format.
 21. Search for text inside a hidden Tab in the exported viewer and confirm selecting the result activates that Tab before navigation.
 22. Test the editor, Export dialog, and exported viewer at 320px width and confirm there is no horizontal page scrolling.
-23. Inspect CSP in both editor build and exported viewer and confirm `connect-src 'none'`; confirm no external script, stylesheet, font, image, analytics, or telemetry dependency is present.
+23. Enter `Zero results   across sites` as paragraph text; export, open the copy offline, and search for `results`. Its result snippet must say `Zero results across sites`. Check uppercase and Japanese queries, no-match feedback and clearing the field. Repeat with a guide from an older compatible version by importing and re-exporting; the original file should be unchanged.
+24. Save a draft, change its title, immediately reload before the next automatic save completes, and verify that the new title and remaining blocks return when recovery storage is available. Keep this separate from cases where both storage methods are denied or full: export the guide rather than relying on a disappearing draft.
+25. In Japanese and English, open Help, scroll to the end and expand the app information. Compare the version and UTC time with the embedded metadata. Check the three Help dismissal paths (close button, Escape, click outside) and focus return. At 320px, the full title remains visible and the local-processing badge and desktop footer are hidden.
+26. Inspect CSP in both editor build and exported viewer and confirm `connect-src 'none'`; confirm no external script, stylesheet, font, image, analytics, or telemetry dependency is present.
 
 
 ## Expected runtime network behavior
 
 The app and exported viewer do not initiate runtime network requests. User-created links may navigate away only when the reader explicitly activates them. Opening an exported guide reads only the user-selected local HTML file.
 
-## Not part of v1.0.0
+## Outside the current scope
 
-Image annotation, persistent viewer checklist progress, and table blocks remain later milestones.
+Image annotation, persistent viewer checklist progress, and table blocks are not implemented.
 
 ## Mobile workspace checks
 
 At 320px and 390px widths, verify:
 
 - Structure / Edit / Preview bottom tabs switch without horizontal page scrolling.
-- Add Block opens the bottom sheet and every block choice has a large tap target.
+- Add block opens the bottom sheet. Choose Image and cancel the file picker; the block count must not change. Then choose an actual PNG or JPEG and confirm it is visible in Edit and Preview.
 - The bottom bar and Add Block action respect safe-area insets and do not cover the last editor control.
 - Selecting a heading or step in Structure opens that block in Edit.
 - Preview reflects title, blocks, images, tabs, details, code, and checklists without exporting first.
