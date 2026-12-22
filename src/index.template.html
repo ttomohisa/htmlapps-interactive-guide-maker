@@ -649,6 +649,9 @@
       box-shadow: var(--shadow-md);
       overflow: hidden;
     }
+    #helpDialog[open] { display:flex; flex-direction:column; }
+    #helpDialog .dialog-header { flex:0 0 auto; }
+    #helpDialog .dialog-body { flex:1 1 auto; min-height:0; max-height:none; overscroll-behavior:contain; }
     #helpDialog::backdrop, .app-confirm-dialog::backdrop { background: rgba(23, 27, 24, .42); backdrop-filter: blur(2px); }
     #exportDialog {
       width: min(560px, calc(100% - 28px));
@@ -3483,6 +3486,8 @@ SOFTWARE.</pre>
       $('#helpButton').addEventListener('click', () => helpDialog.showModal());
       $('#closeHelpButton').addEventListener('click', () => helpDialog.close());
       helpDialog.addEventListener('click', event => {
+        // Keyboard-activated summary clicks can have coordinates (0, 0). Only the backdrop targets the dialog itself.
+        if (event.target !== helpDialog) return;
         const rect = helpDialog.getBoundingClientRect();
         const outside = event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom;
         if (outside) helpDialog.close();

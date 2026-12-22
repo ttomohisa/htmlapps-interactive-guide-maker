@@ -36,6 +36,67 @@ async function auditHeader(page, label) {
   }
 }
 
+// A scrollable body can reach its own scroll limit while its parent dialog
+// still clips the last rows. Measure actual clipped label text, not DOM visibility.
+async function assertTextReachable(locator, label, { lastLine = false } = {}) {
+  const end = await locator.evaluate((el, lastLine) => {
+    const range = document.createRange(); range.selectNodeContents(el);
+    const rects = [...range.getClientRects()].filter(r => r.width && r.height);
+    const first = lastLine ? rects.at(-1) : rects[0], last = rects.at(-1);
+    let top = 0, bottom = innerHeight;
+    for (let p = el.parentElement; p; p = p.parentElement) {
+      if (/hidden|clip|auto|scroll/.test(getComputedStyle(p).overflowY)) {
+        const r = p.getBoundingClientRect(), clientTop = r.top + p.clientTop;
+        top = Math.max(top, clientTop); bottom = Math.min(bottom, clientTop + p.clientHeight);
+      }
+    }
+    return { top:first?.top, bottom:last?.bottom, clipTop:top, clipBottom:bottom };
+  }, lastLine);
+  assert.ok(end.top >= end.clipTop - 1 && end.bottom <= end.clipBottom + 1, label + ' ' + JSON.stringify(end));
+}
+
+async function wheelToEnd(page, body, label, { forceOverflow = false } = {}) {
+  const initial = await body.evaluate(el => {
+    const rect = el.getBoundingClientRect(); const shell = el.closest('dialog').getBoundingClientRect();
+    return {x:(Math.max(rect.left,shell.left)+Math.min(rect.right,shell.right))/2,
+      y:(Math.max(rect.top,shell.top)+Math.min(rect.bottom,shell.bottom))/2,
+      distance:el.scrollHeight-el.clientHeight};
+  });
+  if (forceOverflow) assert.ok(initial.distance > 100, label + ': test must overflow');
+  if (initial.distance <= 1) return;
+  await page.mouse.move(initial.x, initial.y);
+  await page.mouse.wheel(0, initial.distance + 1000);
+  await page.waitForFunction(el => el.scrollTop >= el.scrollHeight - el.clientHeight - 2, await body.elementHandle());
+}
+
+async function stressHelpScrolling(page, dialog, label) {
+  const body = dialog.locator('.dialog-body');
+  const headBefore = await dialog.locator('.dialog-header').boundingBox();
+  // A longer translation or wider fallback fonts must remain reachable; force
+  // this case even on machines where the current English paragraph lines fit.
+  await body.evaluate(el => {
+    const before = el.querySelector('#appInfo');
+    const extra = document.createElement('p');
+    extra.textContent = ('An offline handover can include longer translated guidance or a larger fallback font. ').repeat(80);
+    before.before(extra);
+  });
+  await wheelToEnd(page, body, label, { forceOverflow: true });
+  await assertTextReachable(dialog.locator('#appInfo [data-i18n="buildInfo"]'), label + ': About at maximum scroll');
+  await dialog.locator('#appInfo > summary').focus();
+  await page.keyboard.press('Enter');
+  assert.equal(await dialog.isVisible(),true,label + ': keyboard Enter is not a backdrop click');
+  await dialog.locator('#appInfo[open]').waitFor();
+  await wheelToEnd(page, body, label, { forceOverflow: true });
+  await assertTextReachable(dialog.locator('#buildTime'), label + ': build time at maximum scroll');
+  await dialog.locator('.license-details > summary').focus();
+  await page.keyboard.press('Space');
+  assert.equal(await dialog.isVisible(),true,label + ': keyboard Space is not a backdrop click');
+  await dialog.locator('.license-details[open]').waitFor();
+  await wheelToEnd(page, body, label, { forceOverflow: true });
+  await assertTextReachable(dialog.locator('#licenseText'), label + ': final MIT license line', { lastLine: true });
+  assert.equal((await dialog.locator('.dialog-header').boundingBox()).y, headBefore.y, label + ': Help header does not move while the body scrolls');
+}
+
 async function main() {
   fs.mkdirSync(evidence, { recursive: true });
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
@@ -70,23 +131,17 @@ async function main() {
             assert.match(await dialog.locator('[data-i18n="helpStep3"]').innerText(), language === 'ja' ? /自動保存.*元に戻す/ : /saved on this device automatically.*Undo/i, label + ': useful save guidance retained');
             assert.match(await dialog.locator('[data-i18n="helpNoteDrag"]').innerText(), language === 'ja' ? /上へ.*下へ/ : /Move up.*Move down/i, label + ': accessible reorder guidance retained');
             const body = dialog.locator('.dialog-body');
-            await body.evaluate(el => { el.scrollTop = el.scrollHeight; });
-            await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+            await wheelToEnd(page, body, label);
             assert.ok(await body.evaluate(el => el.scrollWidth <= el.clientWidth + 1), label + ': no Help overflow');
-            const end = await dialog.locator('#appInfo > summary').evaluate(el => {
-              const range = document.createRange(); range.selectNodeContents(el);
-              const rects = [...range.getClientRects()], r = rects[rects.length - 1];
-              let top = 0, bottom = innerHeight;
-              for (let p = el.parentElement; p; p = p.parentElement) {
-                if (/hidden|clip|auto|scroll/.test(getComputedStyle(p).overflowY)) { const b = p.getBoundingClientRect(); top = Math.max(top, b.top); bottom = Math.min(bottom, b.bottom); }
-              }
-              return { top: r.top, bottom: r.bottom, clipTop: top, clipBottom: bottom };
-            });
-            assert.ok(end.top >= end.clipTop - 1 && end.bottom <= end.clipBottom + 1, label + ': final About control reachable ' + JSON.stringify(end));
+            await assertTextReachable(dialog.locator('#appInfo [data-i18n="buildInfo"]'), label + ': final About control reachable');
             await dialog.locator('#appInfo > summary').click();
             assert.equal(await page.locator('#helpVersion').innerText(), 'v' + require('../app.config.json').version);
             assert.match(await page.locator('#buildTime').innerText(), / UTC$/);
             if (file === 'dist/index.html') await page.screenshot({ path: path.join(evidence, `${language}-${width}-help.png`) });
+            if (file === 'dist/index.html' && language === 'en' && width === 1360) {
+              await dialog.locator('#appInfo > summary').click();
+              await stressHelpScrolling(page, dialog, label);
+            }
             await page.keyboard.press('Escape');
             assert.equal(await dialog.isVisible(), false, label + ': Escape closes');
             await page.locator('#helpButton').click();

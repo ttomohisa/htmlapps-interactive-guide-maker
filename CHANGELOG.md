@@ -6,6 +6,7 @@
 - Offer two named choices in a Step to guide readers to different Steps in the same file. Reordering keeps destinations, and missing destinations must be fixed before export.
 - A short start-screen description explains that the guide is saved as one HTML file. Start blank, reopen an exported HTML, or choose a template from the same screen. The desktop editor keeps its outline and block controls; the phone keeps its three editing tabs, touch insertion sheet and file picker.
 - Bring the header, Help and desktop footer in line with Browser Kitty. Release information lives at the end of Help, with the version, MIT license and actual build time in UTC.
+- Keep the app information and full MIT license reachable at the bottom of Help when scrolling or using the keyboard.
 - Keep draft recovery from reopening an older IndexedDB copy when a newer local recovery copy is available after a quick reload. Previously saved drafts and schema-1 guide HTML remain readable.
 - In newly exported guides, search result snippets preserve the letter `s` and collapse whitespace correctly. To update a previously shared guide, reopen and export it again.
 - Publish a tag and release for a version-increasing merge after the matching Pages build is verified. See the [release procedure](https://github.com/ttomohisa/htmlapps-interactive-guide-maker/blob/main/docs/RELEASING.md).
