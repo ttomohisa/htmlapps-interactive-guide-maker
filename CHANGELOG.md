@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.1.0] - 2026-12-23
+
+- Add numbered markers and short explanations to screenshots. Positions follow the image as it is resized; the original pixels do not change.
+- Offer two named choices in a Step to guide readers to different Steps in the same file. Reordering keeps destinations, and missing destinations must be fixed before export.
+- A short start-screen description explains that the guide is saved as one HTML file. Start blank, reopen an exported HTML, or choose a template from the same screen. The desktop editor keeps its outline and block controls; the phone keeps its three editing tabs, touch insertion sheet and file picker. Show the local-processing note on the desktop start screen only. Clarify the editor toolbar so Home returns without clearing edits and Open HTML to edit has the same name on both screens.
+- Bring the header, Help and desktop footer in line with Browser Kitty. Release information lives at the end of Help, with the version, MIT license and actual build time in UTC.
+- Keep the app information and full MIT license reachable at the bottom of Help when scrolling or using the keyboard.
+- Keep draft recovery from reopening an older IndexedDB copy when a newer local recovery copy is available after a quick reload. Previously saved drafts and schema-1 guide HTML remain readable.
+- In newly exported guides, search result snippets preserve the letter `s` and collapse whitespace correctly. To update a previously shared guide, reopen and export it again.
+- Publish a tag and release for a version-increasing merge after the matching Pages build is verified. See the [release procedure](https://github.com/ttomohisa/htmlapps-interactive-guide-maker/blob/main/docs/RELEASING.md).
+
 ## 1.0.3 - 2026-10-27
 
 - Restore the existing single-column phone starter-card layout by applying its CSS after the desktop grid rule.
@@ -7,24 +18,13 @@
 - Remove redundant language-switching instructions from Japanese and English Help.
 
 
-All notable changes to Interactive Guide Maker are documented here.
+### Previously recorded on the 1.0.x branch
 
-## [1.0.2] - 2026-10-11
-
-### Fixed
-
-- Lock document and body scrolling while a native modal dialog is open, releasing the lock through existing dismissal routes.
-- Bound confirmation dialogs to the viewport and scroll their message/actions below a stable header, including short smartphone screens.
-- Allocate mobile Add block sheet height between its header and scrollable body so the final block choice remains reachable.
-- Preserve existing Help, Settings, Export, guide state, export naming, and persistence behavior; add source and decoded-release dialog regressions with bilingual Help guidance.
-
-## [Unreleased]
-
-### Added
+**Added**
 
 - Add localized Expand all details / Collapse all details controls to generated viewers with at least two disclosures, synchronized with native toggles and search without scrolling or persistence.
 
-### Fixed
+**Fixed**
 
 - Open matching closed Details before navigating to search results while preserving unrelated disclosures and nested Tabs navigation.
 - Exercise actual generated-viewer behavior in the canonical source/readable/self-extract/root checks.
@@ -34,6 +34,15 @@ All notable changes to Interactive Guide Maker are documented here.
 - Refresh Preview and Save from current guide content and keep the required `.html` extension singular.
 - Avoid reporting a successful no-opener Preview tab as blocked; show a neutral hint when the browser does not return a window reference.
 - Regenerate the root downloadable HTML in normal builds and verify source/readable/self-extract/root behavior and release parity.
+
+## [1.0.2] - 2026-10-11
+
+### Fixed
+
+- Lock document and body scrolling while a native modal dialog is open, releasing the lock through existing dismissal routes.
+- Bound confirmation dialogs to the viewport and scroll their message/actions below a stable header, including short smartphone screens.
+- Allocate mobile Add block sheet height between its header and scrollable body so the final block choice remains reachable.
+- Preserve existing Help, Settings, Export, guide state, export naming, and persistence behavior; add source and decoded-release dialog regressions with bilingual Help guidance.
 
 ## [1.0.1] - 2026-10-07
 

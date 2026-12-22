@@ -61,10 +61,22 @@ test('mobile block sheet allocates the remaining height to its own scroller', ()
   assert.equal(declarations('.mobile-block-sheet').display, undefined, 'closed picker stays native-hidden');
 });
 
-test('working Help, Settings and Export geometry and existing shield artwork are preserved', () => {
+test('Help keeps its header visible and scrolls all content within the shell', () => {
+  assert.equal(declarations('#helpDialog').display, undefined, 'closed Help stays native-hidden');
+  property('#helpDialog', 'overflow', 'hidden');
+  property('#helpDialog[open]', 'display', 'flex');
+  property('#helpDialog[open]', 'flex-direction', 'column');
+  property('#helpDialog .dialog-header', 'flex', '0 0 auto');
+  property('#helpDialog .dialog-body', 'flex', '1 1 auto');
+  property('#helpDialog .dialog-body', 'min-height', '0');
+  property('#helpDialog .dialog-body', 'max-height', 'none');
+  property('#helpDialog .dialog-body', 'overscroll-behavior', 'contain');
+});
+
+test('working Settings and Export geometry and existing shield artwork are preserved', () => {
   property('.dialog-body', 'max-height', 'calc(100dvh - 120px)');
   property('.dialog-body', 'overflow', 'auto');
-  for (const selector of ['#helpDialog', '#settingsDialog', '#exportDialog']) {
+  for (const selector of ['#settingsDialog', '#exportDialog']) {
     property(selector, 'overflow', 'hidden');
     assert.equal(declarations(`${selector}[open]`).display, undefined, `${selector} shell is not redesigned`);
   }
@@ -85,6 +97,18 @@ test('canonical checker runs dialog regressions on source and every generated va
 });
 
 for (const language of ['ja', 'en']) {
+  test(`${language}: a keyboard-activated About or license summary is not a backdrop click`, async () => {
+    const app = createApp(filename, { language }); await app.settle();
+    const dialog = app.el('helpDialog');
+    app.el('helpButton').click();
+    app.el('appInfo').querySelectorAll('summary').forEach(summary => {
+      summary.dispatch('click', { clientX: 0, clientY: 0 });
+      assert.equal(dialog.open, true);
+    });
+    dialog.dispatch('click', { clientX: -1, clientY: -1 });
+    assert.equal(dialog.open, false);
+  });
+
   test(`${language}: confirmation cancellation resolves once, returns focus and can reopen`, async () => {
     const app = createApp(filename, { language }); await app.settle();
     const trigger = app.el('startBlankButton');

@@ -38,7 +38,7 @@ jobs:
     - name: Build and verify standalone HTML
       shell: pwsh
       run: ./scripts/check-repository.ps1
-    - name: Verify bilingual Help and narrow header in Chromium
+    - name: Verify Help, header, guide authoring and exported reader in Chromium
       shell: pwsh
       run: |
         $testTools = Join-Path $env:RUNNER_TEMP "help-copy-tests"
@@ -50,12 +50,19 @@ jobs:
         New-Item -ItemType Directory -Force "test-results/help-copy" | Out-Null
         node scripts/help-copy.browser.cjs 2>&1 | Tee-Object -FilePath "test-results/help-copy/browser.log"
         if ($LASTEXITCODE -ne 0) { throw "Help/header browser regression failed." }
-    - name: Upload Help and header browser evidence
+        node scripts/guide-user-flow.browser.cjs 2>&1 | Tee-Object -FilePath "test-results/help-copy/guide-user-flow.log"
+        if ($LASTEXITCODE -ne 0) { throw "Guide authoring/export browser regression failed." }
+        $env:GUIDE_FEATURE_EVIDENCE = Join-Path $PWD.Path "test-results/guide-features"
+        node scripts/guide-features.browser.cjs 2>&1 | Tee-Object -FilePath "test-results/help-copy/guide-features.log"
+        if ($LASTEXITCODE -ne 0) { throw "Guide image pins and branching browser regression failed." }
+    - name: Upload browser regression evidence
       if: always()
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
       with:
         name: help-copy-browser-evidence
-        path: test-results/help-copy/
+        path: |
+          test-results/help-copy/
+          test-results/guide-features/**/*.png
         if-no-files-found: ignore
         retention-days: 3
     - name: Upload static preview site

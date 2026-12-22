@@ -1,175 +1,46 @@
 # Interactive Guide Maker
 
-[![GitHub Pages](https://github.com/ttomohisa/htmlapps-interactive-guide-maker/actions/workflows/deploy-pages.yml/badge.svg)](https://github.com/ttomohisa/htmlapps-interactive-guide-maker/actions/workflows/deploy-pages.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Single HTML](https://img.shields.io/badge/distribution-single%20HTML-16624F)](https://ttomohisa.github.io/htmlapps-interactive-guide-maker/)
+[日本語](README.ja.md) · [Open the editor](https://ttomohisa.github.io/htmlapps-interactive-guide-maker/) · [Download a release](https://github.com/ttomohisa/htmlapps-interactive-guide-maker/releases)
 
-[日本語版 README](README.ja.md)
+Make a guide with numbered steps, pictures and checklists, then give the reader a single HTML file. They can open it in a browser without the editor, an account or an internet connection. To revise the guide later, open that same file in the editor.
 
-Interactive Guide Maker is a Browser Kitty tool for building step-by-step guides from structured blocks directly in the browser. The finished v1.0 product will export a guide as one self-contained HTML file that can be handed to someone and opened in a normal browser.
+[![Projector troubleshooting guide with numbered image markers in the desktop editor](assets/screenshot-en.png)](https://ttomohisa.github.io/htmlapps-interactive-guide-maker/)
 
-**v1.0.0 is the first stable release.** On desktop, hover between blocks to reveal a compact `+` insertion control, and use the organized icon-based add-block area at the bottom for quick access. Drag image files over the editor to choose the insertion position, and reopen exported HTML later to continue editing.
+## Make your first guide
 
-## Live app
+1. Choose **New guide** to start blank, or pick **How-to guide**, **Inspection checklist** or **Troubleshooting**. Give the guide a title.
+2. Add a **Heading** for a section and a **Step** for each action. Use **Image** to choose a PNG, JPEG, WebP or GIF. You can also drop or paste images. Drag a block by its handle or use its **Move up / Move down** buttons.
+3. On desktop, the outline jumps to a heading or step. To insert a block between two others, hover over or focus the insertion point and use **+**. On phones, switch between **Structure / Edit / Preview** at the bottom. In **Edit**, use **Add block → Image** to open the file picker without dragging.
+4. Choose **Export HTML**. Check the filename, counts and generated size, then **Preview** in a separate tab or **Save HTML**. Send the saved file, not a link to your editor.
+5. To revise it, select **Open HTML to edit** on the start screen or in the editor. An existing guide stays in place until you confirm replacement. Ordinary web pages are not editable guide files. **Home** takes you back to the start screen without clearing the current draft.
 
-### [Open on GitHub Pages](https://ttomohisa.github.io/htmlapps-interactive-guide-maker/)
+## Mark a screenshot or add a choice
 
-[![Interactive Guide Maker screenshot](assets/screenshot.png)](https://ttomohisa.github.io/htmlapps-interactive-guide-maker/)
+- **Point out a control:** Add an Image block, turn on **Mark a spot on the image**, and click or tap the spot. Turn it on again to place another number. Add a short note to match the number. For keyboard entry, use **Add at center**, then adjust the X and Y percentages. The notes appear below the image in the guide.
+- **Send readers to the right step:** In a Step block, turn on **Offer two choices for the next step**. Give each choice a label and send it to a different Step. For example, send “Picture appears” to setup and “Still no picture” to checking the cable. Each choice jumps within the same guide. If you delete a destination, fix that choice or turn the choices off to remove them before exporting. Use v1.1.0 or later when reopening guides that use these features.
 
-## Features in v1.0.0
+[See the choices in phone preview](assets/screenshot-mobile.png)
 
-- Desktop hover insertion between blocks with an icon-only picker
-- Position-aware image drag & drop with an insertion-line preview
-- Exported Contents fix for duplicated Step/list numbering and clearer Heading/Step hierarchy
+## What readers can do
 
+Headings and steps form a table of contents. Search includes text inside tabs and collapsed details, along with the notes for numbered images and the labels on choices. Readers can also tick checklist items, enlarge images, copy code and print. With two or more Details blocks they can expand or collapse them together. Checklist ticks and disclosure states last only for the current viewing session.
 
-- Start screen for Blank guide / Open HTML / three task templates
-- **How-to guide / Inspection checklist / Troubleshooting** templates
-- Document settings for text size, content width, and Auto / Light / Dark theme
-- Pre-export generated size plus an explicit warning at 25 MB or more
-- Post-save completion state with generated filename and size
-- Dedicated mobile **Structure / Edit / Preview** navigation and touch block sheet
+Use **Document settings** to set the guide's text size, width and initial theme. The editor has eleven block types: Paragraph, Heading, Step, Image, Callout, Checklist, Link, Details, Tabs, Code and Divider. On phones, **Preview** shows current edits without downloading a guide.
 
-- **Reopen an exported Interactive Guide Maker HTML and continue editing**
-- Versioned embedded source data with `schemaVersion` and app signature
-- Import validation for incompatible, damaged, or newer guide formats
-- Imported HTML is parsed as data; its scripts are not executed
-- Viewer and round-trip editor share the same embedded image asset payload to avoid duplicating image data
-- **Export the finished guide as one self-contained HTML file**
-- Pre-export block, image, and file-size summary
-- Editable filename with the `.html` extension kept separate; an edited name is kept when reopening Export for the same guide during the editing session
-- Dialog-safe Undo/Redo and Ctrl/Cmd+S; Preview and Save always use current guide content
-- Modal dialogs stop background scrolling; on short screens, confirmation buttons and all mobile Add block choices remain reachable by scrolling inside the dialog
-- Viewer preview before saving
-- Automatic contents from Headings and Steps
-- Full-text search including content inside Tabs
-- Interactive checklists, Details, and Tabs in the exported viewer
-- Search reveals matching closed Details; guides with two or more Details offer Expand all details / Collapse all details in exported HTML and its separate-tab Preview. Disclosure state lasts only while that viewer is open.
-- Code copy with Clipboard API plus a local fallback
-- Image lightbox / zoom
-- Auto / Light / Dark viewer theme switching
-- Print CSS
-- Exported viewer CSP with `connect-src 'none'`
-- Paragraph and Heading blocks
-- Image blocks for PNG / JPEG / WebP / GIF
-- Image input by file selection, drag & drop, and clipboard paste
-- Image alt text, caption, display width, alignment, filename, dimensions, and size
-- Understandable errors for unsupported or corrupt images, plus a warning for large images
-- Step blocks with automatic numbering
-- Callout blocks: Note / Caution / Important
-- Checklist blocks with item add, edit, reorder, and delete
-- Link blocks with safe URL-scheme validation
-- Divider blocks
-- Details blocks with editable summary and body
-- Tabs blocks with 2–5 tabs
-- Multiple Paragraph / Callout / Checklist / Link / Code / Divider blocks inside each tab
-- Code blocks with an optional language label and one-click copy
-- Lightweight paragraph helpers for Bold / Link / Inline Code markup
-- Structure panel that lists Headings and Steps for navigation
-- Duplicate, delete, move, and drag blocks to reorder them
-- Undo / Redo, including keyboard shortcuts
-- Immediate delete with an Undo toast
-- Confirm before replacing a non-empty guide with a new one
-- Auto-save locally using IndexedDB with a localStorage fallback
-- Recover existing v0.1.0 through v0.7.0 drafts after reopening
-- Japanese / English UI in the same HTML
-- Responsive layout from desktop to smartphone widths
-- Fully local processing with no runtime CDN, API, analytics, or telemetry
-- Readable and gzip self-extracting single-HTML app builds from the Browser Kitty template
+## Local drafts and backups
 
-## Current scope
+The editor saves a draft in the current browser (IndexedDB, with localStorage as a fallback). If storage is unavailable it can still export a guide. Clearing site data, using a different browser or moving the editor file can make a draft unavailable. **Save HTML** is the portable backup: it includes the editing data and referenced images. Imported HTML is read as data; the editor does not run its scripts.
 
-v1.0.0 keeps the core **create → export → hand off → reopen → edit again** flow and adds faster between-block insertion, position-aware image drops, and cleaner exported navigation. The exported HTML is both the finished browser-readable guide and the file used to resume editing later; no separate project format is required. See [APP_SPEC.md](APP_SPEC.md).
+The editor and exported viewer need no runtime CDN, analytics or external API. A link you add can still take the reader to its destination. To use the editor offline, download the regular HTML file from a release and open it directly, or extract the release ZIP and open `dist/index.html`.
 
-## Usage
+**Using a guide made with an older version?** Open it in this editor and export a fresh copy to update the reader. Previously distributed files do not change on their own.
 
-1. Start blank or choose How-to guide, Inspection checklist, or Troubleshooting.
-2. Enter a guide title.
-3. Add Paragraph, Image, Heading, Step, Callout, Checklist, Link, Details, Tabs, Code, or Divider blocks.
-4. Add images with file selection, drag & drop, or clipboard paste.
-5. Adjust image alt text, caption, display width, and alignment as needed.
-6. Use Details for optional explanations, Tabs for platform-specific sections, and Code for commands/settings.
-7. Fill in the remaining content. Step numbers update automatically when reordered.
-8. Use Document settings for text size, content width, and initial reader theme.
-9. Use Structure to jump between Headings and Steps.
-10. Reorder blocks by dragging or using Move up / Move down.
-11. Use Undo / Redo when needed; the current draft is saved locally.
-12. Choose Export HTML and review block count, image count, file size, and filename.
-13. Preview if needed, then Save HTML.
-14. The export dialog shows the saved filename and generated size after the download starts.
-15. Reopen the exported HTML later with Open HTML to continue editing.
-
-Generic HTML files are not imported as editable guides. Clearing browser site data may remove the locally saved draft, but an exported Interactive Guide Maker HTML still contains its own editable source data.
-
-## Privacy
-
-Guide titles, block content, and imported images stay in the browser. The app does not upload user data and does not make runtime network connections. The default Content Security Policy keeps `connect-src 'none'`.
-
-## Browser support
-
-Primary targets:
-
-- Current Chrome
-- Current Edge
-
-Also targeted where browser storage behavior allows:
-
-- Firefox
-- Safari
-- Chrome on Android
-- Safari on iOS
-
-The generated normal standalone HTML is designed to open directly with `file://`.
+The screenshots, offline checks and release procedure are in the [source repository](https://github.com/ttomohisa/htmlapps-interactive-guide-maker), not in the offline ZIP.
 
 ## Development
 
-The repository follows the Browser Kitty single-HTML template contract.
+Edit `src/index.template.html`, not the generated HTML. The canonical icon is `assets/favicon.svg`. There are no third-party runtime packages. The main browser targets are Chrome and Edge; Firefox, Safari and mobile browsers may differ in file and local-storage handling.
 
-| File | Purpose |
-| --- | --- |
-| `AGENTS.md` | Implementation rules for coding agents |
-| `APP_SPEC.md` | Product behavior, scope, and acceptance criteria |
-| `app.config.json` | App metadata and standalone-build settings |
-| `src/index.template.html` | Editable app source |
-| `assets/favicon.svg` | Canonical favicon and upper-left app icon |
-| `components/` | Reusable Browser Kitty UI components |
+With Node.js 24 or later installed, run `build-standalone.bat` on Windows (or `pwsh -File ./build-standalone.ps1` with PowerShell 7). The normal build creates the readable `dist/index.html`, the gzip self-extracting `dist/index.self-extract.html`, and a root `interactive-guide-maker.html` identical to the readable build. `start-local.bat` opens the readable build. Use `pwsh -File ./scripts/check-repository.ps1` for the repository checks.
 
-No third-party runtime dependency is required in v1.0.0.
-
-## Build
-
-With Node.js 24 or later installed, on Windows 10/11 run:
-
-```bat
-build-standalone.bat
-```
-
-After a build, `start-local.bat` opens `dist/index.html` directly in the default browser.
-
-The template build validates PowerShell source first, checks the repository contract, generates the readable standalone HTML, and also creates the optional gzip self-extracting variant.
-
-Generated artifacts include:
-
-```text
-dist/
-├─ index.html
-├─ index.self-extract.html
-├─ dependency-manifest.json
-├─ build-size-report.json
-├─ self-extract-manifest.json
-└─ .nojekyll
-```
-
-The normal build also refreshes `interactive-guide-maker.html` from the readable build. A custom `-OutputPath` leaves that root download unchanged. Repository checks run the same behavior suite against source, readable, self-extracting, and root HTML, then verify release parity.
-
-Do not edit generated `dist/index*.html` or `interactive-guide-maker.html` manually. Edit the source and rebuild.
-
-## Roadmap
-
-- **v0.7.0:** dedicated mobile editing navigation
-- **v0.8.0:** templates, start UX, and document settings
-- **v1.0.0:** first stable release
-
-## License
-
-MIT License. See [LICENSE](LICENSE).
+[Specification](APP_SPEC.md) · [Offline checks](VERIFY_OFFLINE.md) · [Changelog](CHANGELOG.md) · [Release procedure](docs/RELEASING.md) · [MIT license](LICENSE)

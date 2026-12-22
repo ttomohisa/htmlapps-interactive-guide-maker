@@ -4,14 +4,14 @@
 
 - **Name:** Interactive Guide Maker
 - **Japanese name:** インタラクティブ手順書
-- **Current version:** v1.0.3
+- **Current version:** v1.1.0
 - **One-sentence purpose:** Build step-by-step guides entirely in the browser, export them as self-contained interactive HTML, and reopen those exported files to continue editing.
 - **Primary users:** People creating operating procedures, setup instructions, inspection guides, handover notes, and troubleshooting guides without writing HTML.
 - **Release artifacts:** `dist/index.html` and `dist/index.self-extract.html`
 
 ## 2. Product direction
 
-The finished v1.0 product will create interactive guides that can be distributed as one HTML file. It is not a general-purpose word processor, website builder, CMS, or Notion replacement.
+The editor creates interactive guides that can be distributed as one HTML file. It is not a general-purpose word processor, website builder, CMS, or Notion replacement.
 
 The product stays focused on this flow:
 
@@ -29,14 +29,14 @@ Reopen the same HTML in Interactive Guide Maker to edit again
 
 v0.6.0 added round-trip editing, v0.7.0 added the dedicated smartphone workspace, and v0.8.0 added starter templates and document settings. v1.0.0 is the first stable release and includes precise between-block insertion, position-aware image drops, corrected exported Contents navigation, and an icon-organized bottom add-block area.
 
-## 3. v1.0.0 user flow
+## 3. User flow
 
 1. Open the app locally or from static hosting.
 2. Start blank, choose How-to / Inspection / Troubleshooting, or open a previously exported HTML.
 3. Give the guide a title.
 4. Add Paragraph, Heading, Step, Image, Callout, Checklist, Link, Details, Tabs, Code, or Divider blocks. On desktop, hover between blocks and use the compact icon picker when an exact insertion position is needed.
 5. Add images with file selection, drag & drop, or clipboard paste. When dragging over the desktop editor, preview the insertion line and drop at the intended position.
-6. Add collapsible Details, platform/variant Tabs, and Code blocks where useful.
+6. Add numbered markers to images and two jumps within a Step where useful. Details, Tabs and Code remain separate block types.
 7. Tabs may contain multiple Paragraph, Callout, Checklist, Link, Code, and Divider blocks; Tabs cannot contain Tabs.
 8. Adjust image alt text, caption, display width, and alignment.
 9. Edit the remaining guide content and guide-specific settings.
@@ -48,11 +48,11 @@ v0.6.0 added round-trip editing, v0.7.0 added the dedicated smartphone workspace
 15. Preview the generated standalone viewer.
 16. Save the viewer as one `.html` file.
 17. Open that HTML independently in a browser and use contents, search, checklists, Tabs, Details, code copy, image zoom, theme switching, and Print.
-18. Reopen an exported Interactive Guide Maker HTML with **Open HTML**, confirm replacement when needed, and continue editing the restored blocks and images.
+18. Reopen an exported Interactive Guide Maker HTML with **Open HTML to edit**, confirm replacement when needed, and continue editing the restored blocks and images.
 19. Re-export the edited guide as the next standalone HTML file.
 20. Start a new blank guide after confirming replacement when the current guide contains content.
 
-## 4. v1.0.0 functional requirements
+## 4. Functional requirements
 
 ### Document editor
 
@@ -95,7 +95,7 @@ v0.6.0 added round-trip editing, v0.7.0 added the dedicated smartphone workspace
 ### Start screen and templates
 
 - When no draft content exists, show a start screen instead of an unexplained empty editor.
-- Offer Blank guide, Open HTML, How-to guide, Inspection checklist, and Troubleshooting.
+- Offer New guide, Open HTML to edit, How-to guide, Inspection checklist, and Troubleshooting.
 - Opening the start screen from a non-empty guide must not destroy current work until a replacement choice is confirmed.
 - Templates create ordinary editable blocks and do not introduce template-only runtime behavior.
 
@@ -114,7 +114,7 @@ v0.6.0 added round-trip editing, v0.7.0 added the dedicated smartphone workspace
 
 ### Mobile workspace
 
-- At `max-width: 640px`, use a fixed bottom navigation with **Structure / Edit / Preview**.
+- At up to 640 CSS px wide, or up to 600 CSS px high with a coarse pointer, use a fixed bottom navigation with **Structure / Edit / Preview**.
 - Show only the current mobile workspace screen; do not vertically stack the entire Structure panel over the editor.
 - Keep the bottom navigation above `env(safe-area-inset-bottom)` and reserve enough document padding so it does not hide content.
 - In Edit, expose a dedicated **Add block** floating action that opens a bottom-sheet block picker.
@@ -147,6 +147,13 @@ v0.6.0 added round-trip editing, v0.7.0 added the dedicated smartphone workspace
 - Image removal is Undo-capable.
 - Duplicating an Image block may share the same immutable image asset in memory/storage until one copy is replaced.
 
+### Numbered image markers
+
+- Attach ordered markers to the Image block, not to the image asset. Positions use X/Y percentages relative to the displayed image; resizing the guide or image must not move markers off their intended spots.
+- Mark a position by clicking/tapping the image when marking mode is enabled; the mode exits after one placement. Keyboard users can add a marker at center and edit the X/Y percentages. Each marker has an optional explanation, up to 140 characters. Permit up to 20 markers per image. Deleting one renumbers the remainder.
+- Replacing the image preserves markers on that block; removing the image clears them. Undo/Redo, draft reload and editable export/import preserve the corresponding marker state.
+- The mobile preview and exported viewer render numbered markers and a legend without changing the original image bytes. Use the number itself when a note is blank. The exported viewer also shows numbers in the enlarged image.
+
 ### Image asset storage
 
 Image binary data must not be copied into every Undo history snapshot.
@@ -164,10 +171,17 @@ Image binary data must not be copied into every Undo history snapshot.
 - Moving or deleting steps automatically updates displayed numbering.
 - Step titles appear in the Structure panel.
 
+### Two-choice step links
+
+- A Step may offer exactly two choices. Each needs a non-empty label and a destination that is a different Step in the same guide. Destinations must be distinct from each other. Other block types and the current Step are not destinations; targets use stable Step IDs, not list positions.
+- Clicking a choice in preview or in the exported guide navigates to its target. It does not hide other steps or record a reader decision.
+- Reordering Steps keeps existing links attached to their intended Steps. Deleting a target leaves the choice incomplete; prohibit export until both destinations and labels are valid again, or the author disables choices.
+- Include choices in local drafts, Undo/Redo and the editable export payload. Turning choices off removes both labels and destinations, and Undo restores them. Omitted choices mean the Step is linear.
+
 ### Callout block
 
 - Contains text plus one of three semantic variants: Note, Caution, Important.
-- Variants must differ by label/structure, not color alone in future viewer output.
+- Variants must differ by label/structure, not color alone.
 
 ### Checklist block
 
@@ -186,7 +200,7 @@ Image binary data must not be copied into every Undo history snapshot.
 
 - Contains a Summary and body text.
 - Shows an in-editor collapsible preview using native `details` / `summary`.
-- Does not create arbitrary recursive block nesting in v0.6.0.
+- Does not create arbitrary recursive block nesting.
 
 ### Code block
 
@@ -237,7 +251,7 @@ Image binary data must not be copied into every Undo history snapshot.
 - Keep a restrictive CSP with `connect-src 'none'`.
 - Preserve direct `file://` operation.
 - Ctrl/Cmd+S opens the Export HTML flow rather than implying cloud/project-file save.
-- **Open HTML** accepts only HTML files carrying the Interactive Guide Maker marker and embedded editable source payload.
+- **Open HTML to edit** accepts only HTML files carrying the Interactive Guide Maker marker and embedded editable source payload.
 - Import parses the selected HTML with `DOMParser`; scripts in the imported file are not executed.
 - Opening a compatible HTML replaces the current guide only after confirmation when the current guide is non-empty.
 
@@ -256,8 +270,8 @@ Image binary data must not be copied into every Undo history snapshot.
 - Viewer images are hydrated from the same embedded asset payload used for round-trip editing, avoiding a second full copy of each image in the exported HTML.
 - Viewer runtime must not fetch external assets and must use a restrictive CSP including `connect-src 'none'`.
 - Generate an automatic Contents list from top-level Heading and Step blocks.
-- Full-text search covers top-level content, including closed Details, and content inside Tabs. Selecting a Details result opens only that matching disclosure before scrolling and highlighting. Selecting a nested Tab result still activates the owning Tab before navigation. Empty or unmatched searches leave content state unchanged.
-- Viewer Checklists are interactive but their checked state remains session-only in v1.0.0.
+- Full-text search covers top-level content, including closed Details, image marker notes, choice labels, and content inside Tabs. Result snippets collapse runs of whitespace without changing letters such as lowercase `s`. Selecting a Details result opens only that matching disclosure before scrolling and highlighting. Selecting a nested Tab result still activates the owning Tab before navigation. Empty or unmatched searches leave content state unchanged.
+- Viewer Checklists are interactive but their checked state remains session-only.
 - Details uses native disclosure behavior and starts closed on each viewer load.
 - When the generated viewer contains at least two Details blocks, show a native **Expand all details** / **Collapse all details** button beside Print (Japanese: **すべての詳細を開く** / **すべての詳細を閉じる**). With any closed Details, the action opens all; with all open, it closes all. Derive its label and `aria-expanded` from live disclosure states after bulk actions, individual toggles, and search navigation.
 - Bulk Details actions keep focus on the button and do not scroll, change Tabs/checklists, or write editor state or persistence. Disclosure states are session-only and do not change the schema-1 editable payload or print behavior. This control is shared by Export Preview and downloaded HTML; it is not added to the editor or inline mobile Preview.
@@ -269,7 +283,7 @@ Image binary data must not be copied into every Undo history snapshot.
 - User-created safe links remain links and may navigate only when the reader activates them.
 - Re-import validates the export marker, signature, schema version, document shape, and supported image asset types before replacing editor state.
 - `schemaVersion` newer than the current app is rejected with a specific user-facing message.
-- A migration function is present even though v1.0.0 currently supports only schema version 1.
+- The editable payload is still schema version 1. Previously exported files do not update in place: reopen and re-export to distribute an updated viewer.
 
 ## 5. State model
 
@@ -289,7 +303,16 @@ Editor history state keeps image references rather than payloads:
     "blocks": [
       { "id": "uuid", "type": "paragraph", "text": "" },
       { "id": "uuid", "type": "heading", "text": "" },
-      { "id": "uuid", "type": "step", "title": "", "text": "" },
+      {
+        "id": "uuid",
+        "type": "step",
+        "title": "",
+        "text": "",
+        "choices": [
+          { "label": "Picture appears", "targetId": "start-show" },
+          { "label": "No picture", "targetId": "check-cable" }
+        ]
+      },
       {
         "id": "uuid",
         "type": "image",
@@ -297,7 +320,8 @@ Editor history state keeps image references rather than payloads:
         "alt": "",
         "caption": "",
         "width": "normal",
-        "alignment": "left"
+        "alignment": "left",
+        "markers": [{ "x": 57, "y": 40, "label": "Input" }]
       },
       { "id": "uuid", "type": "callout", "variant": "note", "text": "" },
       {
@@ -349,19 +373,20 @@ The exported guide embeds the same logical snapshot inside a versioned envelope:
 {
   "signature": "interactive-guide-maker",
   "schemaVersion": 1,
-  "appVersion": "1.0.0",
+  "appVersion": "1.1.0",
   "document": { "...": "..." },
   "assets": { "...": "..." }
 }
 ```
 
-The JSON is UTF-8 encoded, Base64 encoded, and stored in an inert `application/json` script element. The viewer uses the embedded asset table to hydrate image elements, and the editor uses the same payload when the HTML is reopened.
+The `choices` and `markers` fields are optional additions to schema 1. Exports without those fields remain valid. Use v1.1.0 or later to edit and retain the new content. The JSON is UTF-8 encoded, Base64 encoded, and stored in an inert `application/json` script element. The viewer uses the embedded asset table to hydrate image elements, and the editor uses the same payload when the HTML is reopened.
 
 ## 6. Persistence
 
 - Primary: IndexedDB.
 - Fallback: localStorage.
-- Save after edits with a short debounce.
+- Save after edits with a short debounce. When a newer valid recovery draft is available at reload, prefer it to the older IndexedDB copy. A storage-only `savedAt` orders snapshots; untimestamped drafts still load and ties favor IndexedDB.
+- If storage is blocked or full, a recovery copy is not guaranteed. A downloaded guide remains the portable backup.
 - If local persistence fails, keep editing available and show a non-blocking warning.
 - Browser site-data deletion may remove the saved draft and must be disclosed in Help.
 - v0.1.0 paragraph/heading drafts, v0.2.0 guide-block drafts, and v0.3.0 image drafts must continue loading.
@@ -388,7 +413,7 @@ Use a two-column workspace:
 - Left: Structure panel showing Headings and Steps.
 - Right: document title, block editor, add-block actions.
 
-Image settings remain contextual inside the selected Image block. Do not add a permanent third pane yet.
+Image settings remain contextual inside the selected Image block. Keep a single editing surface. Separate Undo/Redo from Home, Open HTML to edit and Document settings; keep Export HTML as the sole primary toolbar action. Home opens the start screen without clearing edits. Drag previews must distinguish the block in hand from its destination; the existing Move up / Move down buttons remain usable with a keyboard.
 
 ## 9. Smartphone UX
 
@@ -404,7 +429,9 @@ Image settings remain contextual inside the selected Image block. Do not add a p
 
 - The header language button shows the target language: `EN` in Japanese and `JA` in English. Preserve the saved language preference and set matching localized `aria-label` / `title` (`英語に切り替え` / `Switch to Japanese`).
 - Help open and close controls retain localized accessible names and matching tooltips in both languages.
-- The header version is `v` followed by the canonical three-part `app.config.json` version; generated release metadata must match the same version.
+- Keep the same header font and type size for both languages. Do not show the app version in the header or truncate the title at 320px.
+- End Help with a disclosure showing version, MIT license text and the actual UTC build time from the embedded build manifest. The desktop footer shows the canonical version, MIT and GitHub. Hide the footer and local-processing badge on phones.
+- Use the canonical app icon and Browser Kitty green (`#16624F`). Show the local-processing badge only above the desktop start screen, aligned right. Do not reserve space for it in the editor or duplicate it in the title.
 
 - Visible keyboard focus.
 - Proper labels / accessible names.
@@ -430,14 +457,15 @@ Image settings remain contextual inside the selected Image block. Do not add a p
 - No server upload.
 - No analytics or telemetry.
 - No runtime CDN, API, external font, or hidden network dependency.
-- No third-party runtime dependencies are required in v0.6.0.
+- No third-party runtime dependencies are required.
 
-## 12. Non-goals for v0.6.0
+## 12. Non-goals
 
-- Image annotation / numbered markers.
+- Freehand image drawing or modifying source image pixels.
+- Arbitrary branching scripts, automatic path selection, or persisted reader choices.
 - Automatic image compression or quality changes.
 - Arbitrary deep block nesting; Tabs inside Tabs are not supported.
-- Templates.
+- User-created template libraries.
 - Cloud sync or collaboration.
 - Arbitrary HTML/CSS/JavaScript editing.
 - General-purpose rich-text editing.
@@ -457,11 +485,11 @@ Image settings remain contextual inside the selected Image block. Do not add a p
 - Smartphone: current Chrome Android and Safari iOS.
 - Direct `file://` opening is required.
 
-## 15. v1.0.0 acceptance criteria
+## 15. Acceptance criteria
 
 - Template build produces readable and self-extracting standalone HTML on the supported Windows environment.
 - At 390px and 320px widths, Structure / Edit / Preview switch independently with no page-level horizontal scroll.
-- The mobile Add block action opens a bottom sheet containing all eleven top-level block choices.
+- The mobile Add block action opens a bottom sheet containing all eleven top-level block choices. Image opens the native file picker; cancellation leaves the guide unchanged.
 - Selecting an outline entry on mobile returns to Edit and focuses the corresponding block.
 - Mobile Preview updates from current guide state without exporting and renders text, steps, images, callouts, checklists, details, tabs, code, links, and dividers.
 - Safe-area padding keeps the fixed bottom navigation and Add block action from covering the final editable controls.
@@ -486,14 +514,21 @@ Image settings remain contextual inside the selected Image block. Do not add a p
 - Zero or one Details block has no bulk control; two or many support localized all-open, all-closed, mixed-state, rapid-repeat and native-toggle synchronization without scrolling or persistence.
 - Editor, Export dialog, and viewer remain usable at 320px width without horizontal scrolling.
 - Exported HTML contains the Interactive Guide Maker marker and versioned editable source payload.
-- Exported HTML can be reopened through **Open HTML**, restoring title, all supported blocks, and referenced images.
+- Exported HTML can be reopened through **Open HTML to edit**, restoring title, all supported blocks, and referenced images.
 - Importing a compatible HTML while another guide is non-empty requires replacement confirmation.
 - Generic/non-Interactive-Guide-Maker HTML is rejected without replacing the current guide.
 - A newer unsupported `schemaVersion` is rejected without replacing the current guide.
 - Re-export after import preserves the round-trip path.
+- In offline preview and export, image markers align with the same points after resizing; their descriptions are readable without a pointer. Keyboard and touch can add and adjust markers in the editor.
+- Verify Step choices navigate to the same block after reordering, block export when a destination is deleted, and survive editable export/import with the image markers.
 - Help explains that the exported HTML itself is the file used to resume editing.
+- In both languages, the local-processing badge appears on the desktop start screen only. The open editor and mobile start screen neither show the badge nor reserve space for it.
+- At 320px and on desktop, verify the complete localized header title, keyboard focus, Help dismissal and reachable About disclosure. Version and UTC must agree with the embed, not a hard-coded date.
+- After one save completes, edit again and reload before the debounce finishes. Where recovery storage is available, the newest title and guide content should open.
+- In a newly downloaded viewer, confirm that the search result snippet for `Zero results   across sites` contains the original words with single spaces.
 
-## 16. Planned milestones after v1.0.0
+## 16. Release milestones
 
 - **v0.8.0:** starter templates, polished empty/complete states, document appearance settings.
 - **v1.0.0:** first stable release, full regression, icon-organized bottom add-block area, between-block insertion, position-aware image drops, and exported Contents fix.
+- **v1.1.0:** Browser Kitty workspace and Help update; numbered image markers, two-choice Step links, corrected search snippets and recovery of the newest available local draft.
