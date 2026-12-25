@@ -44,3 +44,7 @@
 Node.js 24以降を用意し、Windowsでは `build-standalone.bat`（PowerShell 7では `pwsh -File ./build-standalone.ps1`）を実行します。通常のビルドでは `dist/index.html`、gzip自己展開版 `dist/index.self-extract.html`、通常版と同一のルート `interactive-guide-maker.html` を生成します。Windowsの `start-local.bat` は通常版を直接開きます。リポジトリの検証は `pwsh -File ./scripts/check-repository.ps1` で実行できます。
 
 [仕様](APP_SPEC.md) · [オフライン検証手順](VERIFY_OFFLINE.md) · [変更履歴](CHANGELOG.md) · [リリース手順](docs/RELEASING.md) · [MITライセンス](LICENSE)
+
+## バージョンとライセンス
+
+ヘルプの「アプリ情報」で、このファイルの版、生成日時（UTC）、本体のライセンス全文とソースコードの入手先を確認できます。画面幅が820px以下のときも同じ場所から開けます。「バージョン情報をコピー」に含まれるのは公開ビルド情報だけです。入力内容やファイル名は含みません。書き出したHTMLにも閲覧用コードの利用条件を収録しています。入力した内容の権利はそれぞれの権利者に帰属します。

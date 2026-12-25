@@ -44,3 +44,7 @@ Edit `src/index.template.html`, not the generated HTML. The canonical icon is `a
 With Node.js 24 or later installed, run `build-standalone.bat` on Windows (or `pwsh -File ./build-standalone.ps1` with PowerShell 7). The normal build creates the readable `dist/index.html`, the gzip self-extracting `dist/index.self-extract.html`, and a root `interactive-guide-maker.html` identical to the readable build. `start-local.bat` opens the readable build. Use `pwsh -File ./scripts/check-repository.ps1` for the repository checks.
 
 [Specification](APP_SPEC.md) · [Offline checks](VERIFY_OFFLINE.md) · [Changelog](CHANGELOG.md) · [Release procedure](docs/RELEASING.md) · [MIT license](LICENSE)
+
+## Version and licensing
+
+In Help, open **About this app** for the version, UTC build time, full app license and source address. This works even in a saved HTML file with no connection. **Copy version info** copies only public build details. Input and filenames stay out of the clipboard. The exported HTML includes the license for the viewer code. The original rights holders retain their rights in the supplied content.

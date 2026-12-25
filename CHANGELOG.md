@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Place the version and app license in the desktop footer. Make version details, source and the license available offline in Help on phones and desktops.
+- Add a version-only copy action with a manual fallback when clipboard access is denied.
+- Include the viewer license in exported HTML, separately from the user’s content.
+
 ## [1.1.0] - 2026-12-23
 
 - Add numbered markers and short explanations to screenshots. Positions follow the image as it is resized; the original pixels do not change.
