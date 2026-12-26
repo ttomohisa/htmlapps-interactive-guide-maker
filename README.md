@@ -52,3 +52,7 @@ In Help, open **About this app** for the version, UTC build time, full app licen
 ## v1.1.1
 
 Expose the active mobile view on toggle buttons and keep the footer clear of touch editing in landscape.
+
+## v1.1.2
+
+Show the new guide confirmation in the header. You can immediately add an image block and select a file on a phone.
