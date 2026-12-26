@@ -886,7 +886,7 @@
       .mobile-tabbar { position:fixed; z-index:45; left:8px; right:8px; bottom:calc(8px + env(safe-area-inset-bottom)); display:grid; grid-template-columns:repeat(3,1fr); gap:4px; padding:6px; border:1px solid var(--line); border-radius:16px; background:color-mix(in srgb,var(--surface) 96%,transparent); box-shadow:0 12px 36px rgba(25,28,24,.2); backdrop-filter:blur(16px); }
       .mobile-tab-button { min-height:48px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; padding:4px 7px; border:0; border-radius:11px; background:transparent; color:var(--muted); font-size:10px; font-weight:760; cursor:pointer; }
       .mobile-tab-button svg { width:19px; height:19px; }
-      .mobile-tab-button[aria-selected="true"] { background:var(--accent-soft); color:var(--accent); }
+      .mobile-tab-button[aria-pressed="true"] { background:var(--accent-soft); color:var(--accent); }
       .mobile-add-fab { position:fixed; z-index:44; right:16px; bottom:calc(82px + env(safe-area-inset-bottom)); display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:46px; padding:0 15px; border:0; border-radius:999px; background:var(--accent); color:white; box-shadow:0 10px 28px rgba(22,98,79,.3); font-weight:800; cursor:pointer; }
       .mobile-add-fab svg { width:19px; height:19px; }
       body[data-mobile-view="outline"] .editor-panel, body[data-mobile-view="outline"] .mobile-preview-panel { display:none; }
@@ -1348,13 +1348,13 @@
   </button>
 
   <nav class="mobile-tabbar" id="mobileTabbar" data-i18n-aria-label="workspace" aria-label="作業画面">
-    <button class="mobile-tab-button" type="button" data-mobile-tab="outline" aria-selected="false">
+    <button class="mobile-tab-button" type="button" data-mobile-tab="outline" aria-pressed="false">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h9"/></svg><span data-i18n="mobileStructure">構成</span>
     </button>
-    <button class="mobile-tab-button" type="button" data-mobile-tab="edit" aria-selected="true">
+    <button class="mobile-tab-button" type="button" data-mobile-tab="edit" aria-pressed="true">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4l11-11-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg><span data-i18n="mobileEdit">編集</span>
     </button>
-    <button class="mobile-tab-button" type="button" data-mobile-tab="preview" aria-selected="false">
+    <button class="mobile-tab-button" type="button" data-mobile-tab="preview" aria-pressed="false">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.8 12s3.3-6 9.2-6 9.2 6 9.2 6-3.3 6-9.2 6-9.2-6-9.2-6Z"/><circle cx="12" cy="12" r="2.4"/></svg><span data-i18n="mobilePreview">プレビュー</span>
     </button>
   </nav>
@@ -3180,11 +3180,11 @@ SOFTWARE.</pre>
         mobileView = ['outline','edit','preview'].includes(view) ? view : 'edit';
         if (!mobileMedia.matches) {
           document.body.removeAttribute('data-mobile-view');
-          document.querySelectorAll('[data-mobile-tab]').forEach(button => button.setAttribute('aria-selected', button.dataset.mobileTab === 'edit' ? 'true' : 'false'));
+          document.querySelectorAll('[data-mobile-tab]').forEach(button => button.setAttribute('aria-pressed', button.dataset.mobileTab === 'edit' ? 'true' : 'false'));
           return;
         }
         document.body.dataset.mobileView = mobileView;
-        document.querySelectorAll('[data-mobile-tab]').forEach(button => button.setAttribute('aria-selected', button.dataset.mobileTab === mobileView ? 'true' : 'false'));
+        document.querySelectorAll('[data-mobile-tab]').forEach(button => button.setAttribute('aria-pressed', button.dataset.mobileTab === mobileView ? 'true' : 'false'));
         if (mobileView === 'preview') renderMobilePreview();
         requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: 'auto' }));
       }

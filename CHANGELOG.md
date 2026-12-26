@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.1.1] - 2026-12-26
+
+- Expose the active mobile view with pressed states on outline, edit and preview buttons.
+
 ## Unreleased
 
 - Place the version and app license in the desktop footer. Make version details, source and the license available offline in Help on phones and desktops.
