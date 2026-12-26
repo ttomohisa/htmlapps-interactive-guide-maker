@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.1.2] - 2026-12-26
+
+- Show the new guide confirmation in the header. You can immediately add an image block and select a file on a phone.
+
 ## [1.1.1] - 2026-12-26
 
 - Expose the active mobile view on toggle buttons and keep the footer clear of touch editing in landscape.
