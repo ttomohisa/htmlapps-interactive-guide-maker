@@ -544,4 +544,4 @@ Image settings remain contextual inside the selected Image block. Keep a single 
 
 ## v1.1.1 — Interaction requirements
 
-Expose the active mobile view with pressed states on outline, edit and preview buttons.
+Expose the active mobile view on toggle buttons and keep the footer clear of touch editing in landscape.

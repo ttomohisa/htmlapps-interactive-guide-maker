@@ -39,7 +39,8 @@ async function legacyDraft(browser, stored) {
   const ctx=await browser.newContext({locale:'en'});
   try {
     const p=await ctx.newPage();
-    await p.goto(editor); await p.locator('#startBlankButton').waitFor();
+    await p.goto(editor);
+    await p.waitForFunction(()=>document.documentElement.dataset.editorReady==='true'); await p.locator('#startBlankButton').waitFor();
     await p.evaluate(async ({stored,data})=>{
       const asset={id:'older-photo',name:'older.png',mime:'image/png',size:100,width:48,height:24,data};
       function value(title){return {schemaVersion:1,document:{id:'older-guide',title,blocks:[
@@ -243,9 +244,11 @@ async function compactDesktop(browser, lang) {
     const p=await ctx.newPage();
     p.setDefaultTimeout(7000);
     await p.goto(editor);
+    await p.waitForFunction(()=>document.documentElement.dataset.editorReady==='true');
     await p.locator('#startBlankButton').waitFor();
     if(await p.locator('html').getAttribute('lang')!==lang)await p.locator('#languageButton').click();
-    await checkPrivacyBadge(p,true,lang+' 650px home');
+    // The shared header hides this badge at 820px and narrower.
+    await checkPrivacyBadge(p,false,lang+' 650px home');
     await p.locator('#startBlankButton').click();
     await checkPrivacyBadge(p,false,lang+' 650px editor');
     await auditEditorButtons(p,false,lang,lang+' 650px editor toolbar');
@@ -268,6 +271,7 @@ async function compactDesktop(browser, lang) {
         // Arm the native chooser interception before fast Enter key activation.
         p.on('filechooser', () => {});
         await p.goto(editor);
+    await p.waitForFunction(()=>document.documentElement.dataset.editorReady==='true');
         await p.locator('#startBlankButton').waitFor();
         if(await p.locator('html').getAttribute('lang') !== lang)await p.locator('#languageButton').click();
         await checkPrivacyBadge(p,!mobile,label+' fresh home');
