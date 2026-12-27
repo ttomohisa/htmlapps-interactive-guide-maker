@@ -4,7 +4,7 @@
 
 - **Name:** Interactive Guide Maker
 - **Japanese name:** インタラクティブ手順書
-- **Current version:** v1.1.2
+- **Current version:** v1.1.3
 - **One-sentence purpose:** Build step-by-step guides entirely in the browser, export them as self-contained interactive HTML, and reopen those exported files to continue editing.
 - **Primary users:** People creating operating procedures, setup instructions, inspection guides, handover notes, and troubleshooting guides without writing HTML.
 - **Release artifacts:** `dist/index.html` and `dist/index.self-extract.html`
@@ -549,3 +549,7 @@ Expose the active mobile view on toggle buttons and keep the footer clear of tou
 ## v1.1.2 — Interaction requirements
 
 Show the new guide confirmation in the header. You can immediately add an image block and select a file on a phone.
+
+## v1.1.3 — Interaction requirements
+
+The outline and editor now have distinct names for assistive technology.
