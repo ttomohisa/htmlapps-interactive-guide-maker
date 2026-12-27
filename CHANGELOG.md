@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.1.3] - 2026-12-27
+
+- The outline and editor now have distinct names for assistive technology.
+
 ## [1.1.2] - 2026-12-26
 
 - Show the new guide confirmation in the header. You can immediately add an image block and select a file on a phone.

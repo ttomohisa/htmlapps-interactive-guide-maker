@@ -56,3 +56,7 @@ Expose the active mobile view on toggle buttons and keep the footer clear of tou
 ## v1.1.2
 
 Show the new guide confirmation in the header. You can immediately add an image block and select a file on a phone.
+
+## v1.1.3
+
+The outline and editor now have distinct names for assistive technology.
